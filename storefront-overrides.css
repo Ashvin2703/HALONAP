@@ -174,7 +174,7 @@ body.shop-open #shop .main-product{object-fit:contain!important;background:#f4ef
 @keyframes halonap-pay-second{0%,40%{opacity:0;transform:translateY(5px)}50%,90%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.footer-payment .halonap-payment-slide{animation:none!important}.footer-payment .halonap-payment-slide-primary{opacity:1}.footer-payment .halonap-payment-slide-klarna{opacity:0}}
 .editorial-store .halonap-reference-footer{background:#30302f!important;color:#f5f5f5!important;padding:0!important}
-.halonap-reference-footer .halonap-footer-main{max-width:1320px;margin:auto;padding:70px 36px 64px;display:grid;grid-template-columns:1.5fr .8fr 1fr 1.35fr;gap:clamp(24px,3vw,58px);align-items:start}
+.halonap-reference-footer .halonap-footer-main{max-width:1320px;margin:auto;padding:70px 36px 64px;display:grid;grid-template-columns:1.4fr .8fr .9fr .9fr 1.3fr;gap:clamp(24px,3vw,58px);align-items:start}
 .halonap-reference-footer h3{font:600 13px/1.5 'DM Sans',Arial,sans-serif;letter-spacing:.13em;color:#fff;margin:0 0 23px}
 .halonap-reference-footer .halonap-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
 .halonap-reference-footer .halonap-footer-column h3{margin-bottom:8px}
