@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://halonap.com/</loc></url>
-  <url><loc>https://halonap.com/delivery.html</loc></url>
-  <url><loc>https://halonap.com/returns.html</loc></url>
-  <url><loc>https://halonap.com/privacy.html</loc></url>
-  <url><loc>https://halonap.com/terms.html</loc></url>
-  <url><loc>https://halonap.com/warranty.html</loc></url>
-  <url><loc>https://halonap.com/cancellation.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://halonap.com/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <image:image><image:loc>https://halonap.com/images/IMG_6071.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://halonap.com/images/IMG_6051.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://halonap.com/images/og-halonap-sleep-mask.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://halonap.com/amazon/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://halonap.com/delivery.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://halonap.com/returns.html</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://halonap.com/warranty.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://halonap.com/cancellation.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://halonap.com/terms.html</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://halonap.com/privacy.html</loc><lastmod>2026-11-27</lastmod></url>
 </urlset>
