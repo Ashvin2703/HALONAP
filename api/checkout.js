@@ -1,7 +1,9 @@
+import {orderOptInHandler} from '../lib/order-optin.js';
 const PRICES = Object.freeze({Black:'price_1URLHq24vjMaecFfE01eVMSh',Pink:'price_1URNCd24vjMaecFfShkLBUKY',Grey:'price_1URNGr24vjMaecFfnovZJiLp'});
 const SETTINGS_URL='https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=free_delivery_threshold_pence,stripe_prices,shop_paused,pause_message,standard_delivery_pence,express_delivery_pence&id=eq.true';
 async function storeSettings(){try{const r=await fetch(SETTINGS_URL,{headers:{apikey:'sb_publishable_upE73V2Ve1wcxj8gXZ9U0A_e5EmKhNy'},cache:'no-store'});if(!r.ok)return {};const rows=await r.json();return Array.isArray(rows)&&rows[0]&&typeof rows[0]==='object'?rows[0]:{};}catch{return {};}}
 export default async function handler(req,res){
+ if(req.method==='GET'&&req.query?.session_id)return orderOptInHandler(req,res);
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({error:'Method not allowed'});}
  if(!process.env.STRIPE_SECRET_KEY){return res.status(503).json({error:'Checkout setup pending. Contact HALONAP.'});}
  try{

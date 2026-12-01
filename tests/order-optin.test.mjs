@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {optInFromSession,addBusinessDays} from '../api/order-optin.js';
+import {optInFromSession,addBusinessDays} from '../lib/order-optin.js';
 
 const created=Date.UTC(2026,11,4,12)/1000; // Friday 4 Dec 2026
 const base={payment_status:'paid',created,id:'cs_test_abc',payment_intent:'pi_123',customer_details:{email:'a@example.com'},collected_information:{shipping_details:{address:{country:'gb'}}},shipping_cost:{shipping_rate:{display_name:'UK Standard Delivery (3 business days)'}}};
