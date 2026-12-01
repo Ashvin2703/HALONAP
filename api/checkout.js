@@ -33,7 +33,7 @@ export default async function handler(req,res){
   // Do not set consent_collection[promotions] or after_expiration recovery here: Stripe only supports
   // promotional consent for US businesses, and this UK account rejected every checkout while it was set.
   for(const key of ['utm_source','utm_medium','utm_campaign']){const value=req.body?.attribution?.[key];if(typeof value==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(value))params.set('metadata['+key+']',value);}
-  params.set('success_url','https://halonap.com/?checkout=success');
+  params.set('success_url','https://halonap.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}');
   params.set('cancel_url','https://halonap.com/?checkout=cancelled#shop');
   params.set('billing_address_collection','required');
   params.set('shipping_address_collection[allowed_countries][0]','GB');
