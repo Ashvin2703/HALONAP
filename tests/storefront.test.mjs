@@ -28,7 +28,7 @@ test('mixed-colour quantities and remove keep subtotal correct',()=>{
 });
 test('bag and account overlays sit above product details',()=>{
  const {dom,w,el}=setup();const style=w.document.createElement('style');style.textContent=read('style.css');w.document.head.append(style);
- w.document.body.classList.add('shop-open');
+ w.document.body.classList.add('shop-open');el('overlay').hidden=false; // the bag is open, so its overlay is showing
  const z=id=>Number(w.getComputedStyle(el(id)).zIndex);
  assert.ok(z('overlay')>z('shop'));assert.ok(z('drawer')>z('overlay'));assert.ok(z('accountPanel')>z('shop'));
  dom.window.close();
@@ -46,7 +46,7 @@ test('password recovery while signup selected does not require a name; signout r
  assert.equal(el('accountFullName').required,false);
  el('accountPassword').value='Strong123!';el('accountConfirmPassword').value='Strong123!';
  await el('accountForm').onsubmit({preventDefault(){}});
- assert.equal(el('accountStatus').textContent,'Password updated successfully.');
+ assert.equal(el('accountStatus').textContent,'Password updated successfully. You can now use your HALONAP account.');
  await el('accountSignOut').onclick();el('accountOpen').click();
  assert.equal(el('accountHeading').textContent,'Sign In');assert.equal(el('accountSubmit').textContent,'Sign In');
  assert.equal(el('accountConfirmPassword').required,false);assert.equal(el('accountConfirmWrap').hidden,true);
