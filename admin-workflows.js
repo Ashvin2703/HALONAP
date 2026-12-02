@@ -33,8 +33,41 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   return [o.customer_name,a.line1,a.line2,a.city,a.state,a.postal_code,a.country].filter(Boolean).join('\n');
  }
  function items(o){return (o.items||[]).map(i=>(i.colour||i.name||'Sleep mask')+' × '+i.quantity).join(', ')}
+ // A branded packing slip: logo, order details, delivery address, a tick-off item list and a thank-you note.
+ // Prices are left off so the slip works for gifts.
+ function packingSlip(parent,o){
+  const a=o.shipping_address||{},ref=o.order_ref||o.order_number||'';
+  const slip=node('article','slip',parent);
+  const head=node('header','slip-head',slip);
+  const logo=node('img','slip-logo',head);logo.src='/images/halonap-logo.svg';logo.alt='HALONAP';
+  const title=node('div','slip-title',head);node('p','slip-eyebrow',title,'Packing slip');node('p','slip-ref',title,ref);
+  const meta=node('dl','slip-meta',slip);
+  const fact=(k,v)=>{const d=node('div','',meta);node('dt','',d,k);node('dd','',d,v)};
+  fact('Order date',o.created_at?new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'—');
+  fact('Order number',ref);
+  fact('Items',String((o.items||[]).reduce((n,i)=>n+(i.quantity||1),0)));
+  const to=node('section','slip-to',slip);node('h3','',to,'Deliver to');
+  node('p','slip-name',to,o.customer_name||'Customer');
+  node('p','',to,[a.line1,a.line2].filter(Boolean).join(', '));
+  node('p','',to,[a.city,a.state].filter(Boolean).join(', '));
+  node('p','slip-postcode',to,[a.postal_code,a.country==='GB'?'United Kingdom':a.country].filter(Boolean).join('  ·  '));
+  const table=node('table','slip-items',slip);
+  const hr=node('tr','',node('thead','',table));['Item','Colour','Qty','Packed'].forEach(t=>node('th','',hr,t));
+  const tb=node('tbody','',table);
+  for(const i of o.items||[]){const r=node('tr','',tb);node('td','',r,'HALONAP 3D Contoured Sleep Mask');node('td','',r,i.colour||i.name||'—');node('td','slip-qty',r,String(i.quantity||1));node('td','slip-tick',r,'☐')}
+  const note=node('section','slip-note',slip);
+  node('p','slip-thanks',note,'Thank you'+(o.customer_name?', '+o.customer_name.trim().split(/\s+/)[0]:'')+'.');
+  node('p','',note,'Your mask was packed with care. We hope it brings you deeper, darker, more restful nights.');
+  const help=node('div','slip-help',slip);
+  [['Returns','Unused items can be returned within 30 days of delivery. Email us with your order number.'],
+   ['Need help?','Email hello@halonap.com quoting '+ref+', or chat with us at halonap.com (8am–10pm UK time).'],
+   ['Care','Hand wash in cold water (up to 30°C) with mild detergent, rinse and air dry flat. Do not tumble dry or iron.']].forEach(([k,v])=>{const d=node('div','',help);node('h4','',d,k);node('p','',d,v)});
+  node('footer','slip-foot',slip,'halonap.com  ·  Sleep well.');
+  return slip;
+ }
  async function packing(root){
   const p=section(root,'Packing & dispatch queue');
+  new Image().src='/images/halonap-logo.svg'; // warm the cache so slips print straight away
   const rows=await pages(()=>sb.from('customer_orders').select('*').in('payment_status',['paid','partially_refunded']).or('fulfillment_status.is.null,fulfillment_status.in.(pending,processing)').order('created_at').order('id'));
   if(!rows.length){notice(p,'No paid orders awaiting dispatch.');return}
   const selected=new Set(),checks=[];
@@ -45,11 +78,12 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
    if(!selected.size)throw Error('Select at least one order.');
    document.querySelector('#packingPrint')?.remove();
    const sheet=node('div','',document.body);sheet.id='packingPrint';
-   for(const o of selected){
-    const slip=node('article','',sheet);node('h1','',slip,'HALONAP');node('h2','',slip,'Packing slip');
-    node('p','',slip,o.order_ref||o.order_number);node('pre','',slip,address(o));node('h3','',slip,'Items');node('p','',slip,items(o));
-   }
-   window.addEventListener('afterprint',()=>sheet.remove(),{once:true});window.print();
+   for(const o of selected)packingSlip(sheet,o);
+   const logo=sheet.querySelector('img');
+   // Wait for the logo so it appears on the printout, but never longer than 1.5 seconds.
+   let printed=false;
+   const go=()=>{if(printed)return;printed=true;window.addEventListener('afterprint',()=>sheet.remove(),{once:true});window.print()};
+   if(logo&&!logo.complete){logo.onload=logo.onerror=go;setTimeout(go,1500)}else go();
   });
   for(const o of rows){
    const row=node('article','panel',p),bar=node('div','toolbar',row);

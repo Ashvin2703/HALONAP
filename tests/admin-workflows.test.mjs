@@ -20,8 +20,9 @@ function setup(rows){
 test('packing slips contain only selected orders',async()=>{
  const rows=[1,2].map(id=>({id,order_number:'HN'+id,customer_name:'Name'+id,shipping_address:{postal_code:'POST'+id},items:[{colour:'Black',quantity:id}]}));
  const {root,w,ops}=setup({customer_orders:rows});await ops.packing(root);
- root.querySelectorAll('input')[1].click();let output;w.print=()=>{output=w.document.querySelector('#packingPrint').textContent};
- root.querySelector('button').click();assert.match(output,/POST1/);assert.doesNotMatch(output,/POST2/);
+ root.querySelectorAll('input')[1].click();let printed;const done=new Promise(r=>printed=r);
+ w.print=()=>printed(w.document.querySelector('#packingPrint').textContent);
+ root.querySelector('button').click();const output=await done;assert.match(output,/POST1/);assert.doesNotMatch(output,/POST2/);
 });
 test('sales export reads past 500 and includes actual shipping and net',async()=>{
  const rows=Array.from({length:501},(_,i)=>({id:String(i),order_number:'HN'+i,created_at:'2026-11-01',currency:'gbp',total_pence:1598,refunded_pence:100,payment_status:'partially_refunded'}));
