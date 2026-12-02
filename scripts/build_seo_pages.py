@@ -11,12 +11,12 @@ import json
 import pathlib
 
 SITE = "https://halonap.com"
-UPDATED = "30 November 2026"
+UPDATED = "2 December 2026"
 
 PAGES = [
     {
         "slug": "sleep-mask-for-lash-extensions",
-        "title": "3D Sleep Mask for Lash Extensions | HALONAP",
+        "title": "Sleep Mask for Lash Extensions UK | 3D Eye Mask | HALONAP",
         "description": "A 3D contoured sleep mask for lash extensions. Shaped eye pockets leave room around your lashes, with 100% blackout and a soft, adjustable fit.",
         "eyebrow": "LASH-FRIENDLY REST",
         "h1": "A 3D sleep mask for lash extensions",
@@ -42,6 +42,7 @@ PAGES = [
             ]),
         ],
         "faqs": [
+            ("Can you wear a sleep mask with eyelash extensions?", "Yes, if the mask doesn't rest on your lashes. Choose a 3D contoured eye mask with eye pockets, like the HALONAP mask, rather than a flat one."),
             ("Will a sleep mask ruin my lash extensions?", "A flat mask can press on extensions. The HALONAP mask has 3D eye pockets that leave room around your eyes and lashes, so the fabric doesn't rest on them."),
             ("Can I wear the mask straight after a lash appointment?", "Many lash technicians ask you to keep lashes dry and untouched for the first day. Check your technician's aftercare advice before wearing any mask."),
             ("Does it still block light with the eye pockets?", "Yes. The contoured shape sits around the eyes and nose to give 100% blackout."),
@@ -50,7 +51,7 @@ PAGES = [
     },
     {
         "slug": "sleep-mask-for-side-sleepers",
-        "title": "3D Sleep Mask for Side Sleepers | HALONAP",
+        "title": "Sleep Mask for Side Sleepers UK | 3D Contoured | HALONAP",
         "description": "A 3D contoured sleep mask that's side sleeper friendly: soft memory foam, a slim adjustable strap and 100% blackout that stays put when you turn.",
         "eyebrow": "MADE FOR TURNING OVER",
         "h1": "A 3D sleep mask for side sleepers",
@@ -76,6 +77,7 @@ PAGES = [
             ]),
         ],
         "faqs": [
+            ("What is the best kind of sleep mask for side sleepers?", "Look for soft, flexible padding, a slim strap without a bulky buckle at the side, and a contoured shape that keeps light out when you turn. The HALONAP mask is designed around all three."),
             ("Will the mask move when I sleep on my side?", "The adjustable strap holds the mask in place. Setting the strap around the widest part of the back of your head helps it stay put when you turn."),
             ("Does it press into my face on the pillow?", "The padding is soft memory foam and polyurethane sponge, so it gives against the pillow rather than digging in."),
             ("Is it 100% blackout when I turn over?", "Yes. The contoured shape sits around the eyes and nose to give 100% blackout."),
@@ -118,7 +120,7 @@ PAGES = [
     },
     {
         "slug": "sleep-mask-for-men",
-        "title": "3D Sleep Mask for Men UK | HALONAP",
+        "title": "Sleep Mask for Men UK | 3D Eye Mask for Sleeping | HALONAP",
         "description": "A 3D contoured sleep mask for men: 100% blackout, side sleeper friendly, adjustable to fit, in Black or Grey. Travel-ready with a zip pouch.",
         "eyebrow": "MADE FOR EVERYONE",
         "h1": "A 3D sleep mask for men",
@@ -142,6 +144,7 @@ PAGES = [
             ]),
         ],
         "faqs": [
+            ("Is an eye mask for men different?", "Not really. A good eye mask for men needs a strap that adjusts to fit and padding that blocks light well. The HALONAP mask is made for everyone, in Black, Grey or Pink."),
             ("Will it fit a larger head?", "The adjustable strap fits most head sizes. Set it around the widest part of the back of your head for a secure fit."),
             ("Which colour should I choose?", "Black and Grey are the most popular choices with men. Pink is also available."),
             ("Is it good for travel?", "Yes. It comes with a zip pouch and gives 100% blackout on planes, trains and in hotels."),
@@ -150,7 +153,7 @@ PAGES = [
     },
     {
         "slug": "sleep-mask-gift-guide",
-        "title": "Sleep Mask Gift Ideas Under £15 | HALONAP",
+        "title": "Sleep Mask Gift Ideas for Her and Him | HALONAP",
         "description": "Gift a HALONAP 3D contoured sleep mask: 100% blackout, soft memory foam and a zip pouch, in Black, Pink or Grey. A thoughtful self-care gift under £15.",
         "eyebrow": "A LITTLE MOMENT OF CALM",
         "h1": "A sleep mask gift they'll actually use",
@@ -219,6 +222,181 @@ PAGES = [
             ("Can I put it in the washing machine?", "We recommend hand washing only, in cold water up to 30°C, so the foam and eye pockets keep their shape."),
             ("How tight should the strap be?", "Secure but not tight. The mask should stay in place without pressing on your face."),
             ("Why do I see light at the bottom of the mask?", "Try moving the mask slightly lower on your nose and tightening the strap a little. The contoured shape is designed to give 100% blackout when it sits correctly."),
+        ],
+    },
+    {
+        "slug": "sleep-mask-for-women",
+        "title": "Sleep Mask for Women UK | 3D Contoured Eye Mask | HALONAP",
+        "description": "A 3D contoured sleep mask for women: room around your eyes and lashes, 100% blackout, soft memory foam and an adjustable strap. In Pink, Black or Grey.",
+        "eyebrow": "SOFT COMFORT, THOUGHTFUL DESIGN",
+        "h1": "A 3D sleep mask for women",
+        "intro": [
+            "A sleep mask should feel like a small treat at the end of the day, not something that presses on your eyes or slips off at 3am.",
+            "The HALONAP 3D Contoured Sleep Mask has soft eye pockets that leave room around your eyes and lashes, 100% blackout, and an adjustable strap that won't tug at your hair. Pink is the favourite, with Black and Grey too.",
+        ],
+        "image": ("/747218312_1792707846627721.webp", "Woman in cream pyjamas resting in bed wearing a black HALONAP sleep mask"),
+        "sections": [
+            ("Room for your eyes, lashes and make-up routine", [
+                "The 3D eye pockets sit away from your eyelids, so the mask doesn't rest on your lashes, lash extensions or a freshly moisturised eye area.",
+                "The padding rests on your brow bone and cheekbones instead, which also helps it seal out light around the edges.",
+            ]),
+            ("Made to wear every night", [
+                "Soft memory foam and sponge layers under a smooth nylon and spandex finish.",
+                "An adjustable strap you can set secure without pulling on your hair.",
+                "Side sleeper friendly, so you can turn over without the mask shifting.",
+                "A zip pouch to keep it clean in your bedside drawer or your bag.",
+            ]),
+            ("A thoughtful gift for her", [
+                "A sleep mask is an easy self-care gift for a partner, friend, mum or sister, for birthdays, Christmas or a new job with early starts.",
+                "It arrives with its zip pouch, so it's ready to give. Pink is the popular gift colour.",
+            ]),
+        ],
+        "faqs": [
+            ("Is this sleep mask good for lash extensions?", "Yes. The 3D eye pockets leave room around your eyes and lashes, so the fabric doesn't rest on your extensions."),
+            ("Will the strap pull my hair?", "The strap is adjustable, so you can set it secure without it feeling tight. Settle it just above your ears for a comfortable fit."),
+            ("Which colours are there?", "Pink, Black and Grey. Pink is the most popular choice as a gift."),
+            ("Is the fabric silk?", "No. The outer fabric is a soft-feel 95% nylon, 5% spandex, with memory foam and sponge padding inside."),
+        ],
+    },
+    {
+        "slug": "travel-eye-mask",
+        "title": "Travel Eye Mask UK | 3D Sleep Mask with Zip Pouch | HALONAP",
+        "description": "A 3D contoured travel eye mask for planes, trains and hotels: 100% blackout, soft memory foam, an adjustable strap and a zip pouch to keep it clean.",
+        "eyebrow": "REST, WHEREVER LIFE TAKES YOU",
+        "h1": "A travel eye mask with its own zip pouch",
+        "intro": [
+            "Cabin lights, early sunrises through hotel curtains, a bright train carriage: travel rarely gets the lighting right.",
+            "The HALONAP 3D Contoured Sleep Mask gives 100% blackout wherever you are, and comes with a zip pouch so it stays clean in your bag.",
+        ],
+        "image": ("/953111889_1792707769407169.webp", "Woman resting in a plane seat wearing a HALONAP sleep mask"),
+        "sections": [
+            ("Why a contoured mask works better for travel", [
+                "Upright seats mean your head tips and turns. A contoured mask sits on your brow bone and cheekbones, so it keeps sealing out light as you move.",
+                "The 3D eye pockets leave room around your eyes, so you can blink and settle without fabric on your eyelids.",
+            ]),
+            ("What to pack it with", [
+                "Keep the mask in its zip pouch in your hand luggage, so it's easy to reach once the lights go down.",
+                "Pair it with earplugs or headphones and a neck pillow for long flights or overnight trains.",
+                "In hotels, it means you don't have to rely on thin curtains or standby lights.",
+            ]),
+            ("Looking after it on the road", [
+                "Store it in the pouch between uses. At home, hand wash in cold water (up to 30°C) and let it air dry flat.",
+            ]),
+        ],
+        "faqs": [
+            ("Does it fit with a neck pillow?", "Yes. The strap sits around the back of your head above your ears, so it works with most travel pillows."),
+            ("Is it comfortable leaning against a plane window?", "The memory foam padding is soft and side sleeper friendly, so it gives a little when you lean against a window or headrest."),
+            ("Does it come with a case?", "Yes. Every mask comes with a zip pouch."),
+            ("Can I wear it with lash extensions on a flight?", "Yes. The 3D eye pockets leave room around your eyes and lashes."),
+        ],
+    },
+    {
+        "slug": "sleep-mask-that-doesnt-touch-your-eyes",
+        "title": "Sleep Mask That Doesn't Touch Your Eyes | 3D Contoured | HALONAP",
+        "description": "A 3D contoured sleep mask with eye pockets that sit away from your eyes and lashes, an adjustable strap that stays on, and 100% blackout.",
+        "eyebrow": "SHAPED AROUND YOU",
+        "h1": "A sleep mask that doesn't touch your eyes",
+        "intro": [
+            "Many people give up on sleep masks for the same two reasons: a flat mask presses on their eyes, or it slides off in the night.",
+            "The HALONAP 3D Contoured Sleep Mask is shaped to fix both. Its eye pockets sit away from your eyes, and the adjustable strap holds it in place.",
+        ],
+        "image": ("/1003650561_1792707808992628.webp", "Smiling woman in bed adjusting a black HALONAP contoured sleep mask"),
+        "sections": [
+            ("How a 3D mask keeps off your eyes", [
+                "A flat mask lies straight across your face, so the fabric rests on your eyelids. A 3D contoured mask has a raised, hollow pocket over each eye.",
+                "The padding rests on your brow bone and cheekbones instead. You can open your eyes and blink with the mask on.",
+            ]),
+            ("A mask that stays on", [
+                "Set the strap just above your ears, around the widest part of the back of your head.",
+                "Tighten it a little at a time until the mask feels settled, not pressed.",
+                "The soft memory foam keeps its shape and moves with you if you sleep on your side.",
+            ]),
+            ("Who it suits", [
+                "People who find flat masks uncomfortable, anyone with lash extensions or long natural lashes, side sleepers, and anyone who has woken up to find their mask on the pillow.",
+            ]),
+        ],
+        "faqs": [
+            ("Can I open my eyes with the mask on?", "Yes. The 3D eye pockets leave room around your eyes, so you can open them and blink."),
+            ("Why does my sleep mask fall off?", "Usually the strap is too loose or sits too low. Move it just above your ears, around the widest part of the back of your head, and tighten it a little."),
+            ("Does a contoured mask still block light?", "Yes. The HALONAP mask sits around your eyes and nose to give 100% blackout."),
+            ("Is it good for lash extensions?", "Yes. The eye pockets leave room for lash extensions and long natural lashes."),
+        ],
+    },
+    {
+        "slug": "do-sleep-masks-work",
+        "title": "Do Sleep Masks Work? An Honest Guide | HALONAP",
+        "description": "Do sleep masks work, are they worth it, and are they safe to wear every night? A plain-English guide to what an eye mask can and can't do.",
+        "eyebrow": "THE HONEST ANSWER",
+        "h1": "Do sleep masks work?",
+        "intro": [
+            "A sleep mask does one job: it keeps light away from your eyes. If light is what's keeping you awake or waking you early, that one job can make a real difference to how easily you switch off.",
+            "Here's a straightforward look at what a mask can and can't do, and how to tell whether one is worth trying.",
+        ],
+        "image": ("/901993694_1793279288119395.webp", "HALONAP sleep mask hanging on a bedside wall next to a bed"),
+        "sections": [
+            ("What a sleep mask can help with", [
+                "Bright bedrooms: streetlights, summer sunrises, standby lights and phone screens.",
+                "Different schedules: sleeping after a night shift, or going to bed before a partner who reads.",
+                "Travel: planes, trains and hotel rooms where you can't control the light.",
+                "Daytime rest: a short nap or a calm moment to switch off.",
+            ]),
+            ("What a sleep mask can't do", [
+                "A mask isn't a treatment for insomnia or any sleep disorder. If you regularly struggle to sleep, or feel exhausted however long you sleep, talk to your GP or a pharmacist.",
+                "It won't block noise, so pair it with earplugs if sound is the problem.",
+            ]),
+            ("Are sleep masks safe to wear every night?", [
+                "For most people, yes. Choose one that doesn't press on your eyes, keep the strap comfortable rather than tight, and wash the mask regularly.",
+                "If a mask causes irritation or discomfort, stop wearing it. If you've had eye surgery or have an eye condition, check with your optician or doctor first.",
+            ]),
+            ("Is a sleep mask worth it?", [
+                "If light is part of the problem, a mask is one of the simplest and cheapest things to try. The difference usually comes down to fit: a mask that presses on your eyes or slips off won't get worn.",
+                "That's why the HALONAP mask is contoured, with eye pockets that sit away from your eyes and an adjustable strap.",
+            ]),
+        ],
+        "faqs": [
+            ("Do sleep masks actually work?", "They work for the job they do: keeping light away from your eyes. If light is what keeps you awake or wakes you early, a well-fitting mask can help you switch off."),
+            ("Are sleep masks bad for your eyes?", "A mask that presses on your eyes can feel uncomfortable. A 3D contoured mask leaves room around your eyes. Stop wearing any mask that causes irritation, and ask your optician if you have an eye condition."),
+            ("Is it OK to wear a sleep mask every night?", "For most people, yes. Keep the strap comfortable rather than tight and wash the mask regularly."),
+            ("How do I get used to wearing a sleep mask?", "Start by wearing it as you wind down or for a nap. Adjust the strap so it feels settled, not tight. Most people get used to it within a few nights."),
+        ],
+    },
+    {
+        "slug": "how-to-choose-a-sleep-mask",
+        "title": "How to Choose a Sleep Mask: UK Buying Guide | HALONAP",
+        "description": "Looking for the best sleep mask in the UK? What to check before you buy: shape, blackout, padding, strap, fabric and how easy it is to wash.",
+        "eyebrow": "A UK BUYING GUIDE",
+        "h1": "How to choose a sleep mask",
+        "intro": [
+            "There are hundreds of sleep masks on sale in the UK, from flat fabric masks to contoured, weighted and headphone masks. The right one is simply the one you'll keep wearing.",
+            "These are the things worth checking before you buy.",
+        ],
+        "image": ("/images/IMG_6071.webp", "Black HALONAP 3D contoured sleep mask with adjustable strap"),
+        "sections": [
+            ("1. Flat or 3D contoured", [
+                "Flat masks are light and simple, but the fabric rests on your eyelids. Contoured (3D) masks have a hollow over each eye, so they don't touch your eyes or lashes, and they usually seal out light better around the nose.",
+            ]),
+            ("2. How much light it blocks", [
+                "Look for a mask that sits snugly around your nose and the edges of your face. Light leaking in at the bottom is the most common complaint with flat masks.",
+            ]),
+            ("3. Padding and comfort", [
+                "Memory foam holds its shape and feels soft against the pillow, which matters if you sleep on your side.",
+                "Check that the padding rests on your brow bone and cheekbones, not on your eyes.",
+            ]),
+            ("4. The strap", [
+                "An adjustable strap lets you set the fit once and forget it. Avoid bulky buckles at the side of your head if you're a side sleeper.",
+            ]),
+            ("5. Fabric and washing", [
+                "Silk feels smooth but is usually flat. Soft-feel synthetic fabrics are easy to hand wash and dry quickly. Whatever you choose, make sure you can wash it.",
+            ]),
+            ("6. Extras that are worth having", [
+                "A pouch or case for travel, a choice of colours if it's a gift, and a UK seller with clear delivery and returns.",
+            ]),
+        ],
+        "faqs": [
+            ("What is the best sleep mask for me?", "The one you'll keep wearing. If flat masks press on your eyes or slip off, try a 3D contoured mask with an adjustable strap."),
+            ("Are contoured sleep masks better than flat ones?", "For many people, yes: they don't touch your eyes or lashes, and they tend to block light better around the nose. Flat masks are lighter and fold smaller."),
+            ("Should I get a silk sleep mask?", "Silk feels smooth, but most silk masks are flat. If you want room around your eyes, a contoured mask is the better fit. The HALONAP mask uses a soft-feel nylon and spandex fabric, not silk."),
+            ("How do I know if a sleep mask fits?", "It should feel settled, not tight, with no light coming in at the bottom. If it slides down, move the strap higher on the back of your head."),
         ],
     },
 ]
@@ -302,7 +480,7 @@ def page_html(page):
 <h2>Questions</h2>{faqs}
 <h2>More guides</h2><ul class="related">{related}</ul>
 <p class="updated">Last updated {UPDATED}. HALONAP sleep masks are comfort accessories, not medical devices.</p></main>
-{FOOTER}</body></html>
+{FOOTER}<script defer src="/analytics.js"></script><script defer src="/cookie-consent.js"></script></body></html>
 """
 
 
