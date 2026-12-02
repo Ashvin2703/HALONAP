@@ -90,7 +90,8 @@ function setVariant(colour){
  galleryIndex=0;renderGallery();
 }
 document.querySelectorAll(".colour-option").forEach(b=>b.addEventListener("click",()=>setVariant(b.dataset.colour)));
-setVariant("Black");
+// ?colour=Pink (used by the Google Merchant Center feed) opens the page on that colour.
+setVariant((()=>{const c=new URLSearchParams(location.search).get("colour");return ["Black","Pink","Grey"].includes(c)?c:"Black"})());
 const money = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
 const $ = id => document.getElementById(id);
 $('price').textContent=money(SHOP.priceGBP);

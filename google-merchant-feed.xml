@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Google Merchant Center product feed (account 5921325917). One item per colour, grouped as variants.
+     Keep price and availability in step with Admin Studio settings and Stripe. -->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>HALONAP</title>
+<link>https://halonap.com/</link>
+<description>HALONAP 3D contoured sleep masks</description>
+<item>
+<g:id>HALONAP-MASK-BLACK</g:id>
+<g:item_group_id>HALONAP-3D-MASK</g:item_group_id>
+<g:title>HALONAP 3D Contoured Sleep Mask, 100% Blackout - Black</g:title>
+<g:description>3D contoured sleep eye mask with soft eye pockets that leave room around the eyes and lashes, memory foam filling and an adjustable strap. 100% blackout and side sleeper friendly. Comes with a zip pouch. Material: 95% nylon, 5% spandex; polyurethane sponge and memory foam filling. Colour: Black.</g:description>
+<g:link>https://halonap.com/?colour=Black#shop</g:link>
+<g:image_link>https://halonap.com/images/IMG_6051.jpeg</g:image_link>
+<g:additional_image_link>https://halonap.com/images/IMG_6071.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/images/IMG_6072.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/images/IMG_6073.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/images/IMG_6074.jpeg</g:additional_image_link>
+<g:availability>in_stock</g:availability>
+<g:price>12.99 GBP</g:price>
+<g:brand>HALONAP</g:brand>
+<g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>
+<g:color>Black</g:color>
+<g:age_group>adult</g:age_group>
+<g:gender>unisex</g:gender>
+<g:material>Nylon/Spandex</g:material>
+<g:product_type>Sleep Masks</g:product_type>
+<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
+</item>
+<item>
+<g:id>HALONAP-MASK-PINK</g:id>
+<g:item_group_id>HALONAP-3D-MASK</g:item_group_id>
+<g:title>HALONAP 3D Contoured Sleep Mask, 100% Blackout - Pink</g:title>
+<g:description>3D contoured sleep eye mask with soft eye pockets that leave room around the eyes and lashes, memory foam filling and an adjustable strap. 100% blackout and side sleeper friendly. Comes with a zip pouch. Material: 95% nylon, 5% spandex; polyurethane sponge and memory foam filling. Colour: Pink.</g:description>
+<g:link>https://halonap.com/?colour=Pink#shop</g:link>
+<g:image_link>https://halonap.com/IMG_6089.jpeg</g:image_link>
+<g:additional_image_link>https://halonap.com/IMG_6088.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/IMG_6087.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/IMG_6086.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/IMG_6090.jpeg</g:additional_image_link>
+<g:availability>in_stock</g:availability>
+<g:price>12.99 GBP</g:price>
+<g:brand>HALONAP</g:brand>
+<g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>
+<g:color>Pink</g:color>
+<g:age_group>adult</g:age_group>
+<g:gender>unisex</g:gender>
+<g:material>Nylon/Spandex</g:material>
+<g:product_type>Sleep Masks</g:product_type>
+<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
+</item>
+<item>
+<g:id>HALONAP-MASK-GREY</g:id>
+<g:item_group_id>HALONAP-3D-MASK</g:item_group_id>
+<g:title>HALONAP 3D Contoured Sleep Mask, 100% Blackout - Grey</g:title>
+<g:description>3D contoured sleep eye mask with soft eye pockets that leave room around the eyes and lashes, memory foam filling and an adjustable strap. 100% blackout and side sleeper friendly. Comes with a zip pouch. Material: 95% nylon, 5% spandex; polyurethane sponge and memory foam filling. Colour: Grey.</g:description>
+<g:link>https://halonap.com/?colour=Grey#shop</g:link>
+<g:image_link>https://halonap.com/IMG_6093.jpeg</g:image_link>
+<g:additional_image_link>https://halonap.com/IMG_6092.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/IMG_6091.jpeg</g:additional_image_link>
+<g:additional_image_link>https://halonap.com/IMG_6094.jpeg</g:additional_image_link>
+<g:availability>in_stock</g:availability>
+<g:price>12.99 GBP</g:price>
+<g:brand>HALONAP</g:brand>
+<g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>
+<g:color>Grey</g:color>
+<g:age_group>adult</g:age_group>
+<g:gender>unisex</g:gender>
+<g:material>Nylon/Spandex</g:material>
+<g:product_type>Sleep Masks</g:product_type>
+<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
+</item>
+</channel>
+</rss>
