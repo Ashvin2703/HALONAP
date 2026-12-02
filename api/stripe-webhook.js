@@ -37,6 +37,7 @@ export default async function handler(req,res){
   // Unsent confirmations show up in the daily brief.
   const saved=await result.json();
   try{if(saved?.order_id)await sendOrderConfirmation(saved.order_id)}catch(err){console.error('Order confirmation email failed',err?.code||err?.message)}
+  if(saved?.order_id){try{const [o]=await database('customer_orders?select=order_ref&id=eq.'+encodeURIComponent(saved.order_id));if(o?.order_ref)row.order_ref=o.order_ref}catch{}}
   if(saved?.order_id)await notifyPaidOrder(saved.order_id,row,new Date(event.created*1000+999).toISOString());
   return res.status(200).json({received:true});
  }catch(error){console.error('Order webhook:',error.message);return res.status(500).send('Retry later')}

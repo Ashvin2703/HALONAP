@@ -54,7 +54,7 @@ const pretty=s=>{const t=String(s||'—').replace(/_/g,' ');return t.charAt(0).t
 const initials=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')||'?';
 const PAID=['paid','partially_refunded','refunded'];
 const netPaid=o=>Math.max(0,Number(o.total_pence)-Number(o.refunded_pence||0))||0;
-const orderRef=o=>o.order_number||String(o.id).slice(0,8);
+const orderRef=o=>o.order_ref||o.order_number||String(o.id).slice(0,8);
 const itemsText=o=>(Array.isArray(o.items)?o.items:[]).map(i=>[i.name||i.description||i.colour||i.color||'Sleep mask',i.quantity?'×'+i.quantity:''].join(' ')).join(', ');
 const FULFIL=['pending','processing','dispatched','delivered','cancelled'];
 const TONE={pending:'amber',processing:'blue',dispatched:'violet',delivered:'green',cancelled:'grey',paid:'green',partially_refunded:'amber',refunded:'grey',unpaid:'red',failed:'red',approved:'green',rejected:'red',new:'blue',in_progress:'amber',resolved:'green'};
@@ -109,7 +109,7 @@ async function check(){
  if(target){const found=await sb.from('customer_orders').select('*').eq('id',target).maybeSingle();if(found.data)details(found.data);else toast('This order could not be loaded.')}
 }
 async function reload(){
- const {data,error}=await sb.from('customer_orders').select('id,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
  if(error)loadError=error.message;else{orders=data||[];loadError='';lastSync=new Date()}
  loadCounts();render();
 }
@@ -233,7 +233,7 @@ function orderTable(rows){
  for(const o of rows){
   const cu=h('td',null,h('div',{class:'person'},h('span',{class:'avatar',text:initials(o.customer_name||o.customer_email)}),h('div',null,h('span',{class:'cell-strong',text:o.customer_name||'Guest'}),h('span',{class:'sub',text:o.customer_email||'No email'}))));
   const ad=o.shipping_address||{};
-  const addr=h('td',null,h('span',{class:'cell-strong',text:[ad.line1,ad.line2].filter(Boolean).join(', ')||'Address not synced'}),h('span',{class:'sub',text:[ad.city,ad.postal_code].filter(Boolean).join(' ')}));
+  const addr=h('td',{class:'addr'},h('span',{class:'cell-strong',text:[ad.line1,ad.line2].filter(Boolean).join(', ')||'Address not synced'}),h('span',{class:'sub',text:[ad.city,ad.postal_code].filter(Boolean).join(' ')}));
   const fulfil=h('td',null,badge(o.fulfillment_status||'pending'));if(o.dispatch_email_sent_at)fulfil.append(h('span',{class:'sub',text:'Dispatch email sent'}));
   const manage=btn('Manage',{sm:true});manage.onclick=e=>{e.stopPropagation();details(o,'',manage)};
   const tr=h('tr',{class:'clickable'},
@@ -249,12 +249,12 @@ function ordersPage(root){
  const p=panel(null,{flush:true});root.append(p);
  const bar=h('div',{class:'toolbar',style:'padding:18px 22px'});p.append(bar);
  const area=h('div');p.append(area);
- bar.append(searchBox('Search order, name, email, phone, postcode…',orderQuery,v=>{orderQuery=v;update()}),
+ bar.append(searchBox('Search name, order or postcode',orderQuery,v=>{orderQuery=v;update()}),
   chips([['All','All',countOf('All')],...FULFIL.map(s=>[s,pretty(s),countOf(s)])],orderFilter,v=>{orderFilter=v;update()}),
-  btn('Refresh',{icon:'refresh',onclick:reload}));
+  );
  function update(){
   area.replaceChildren();const q=orderQuery.toLowerCase();
-  const rows=orders.filter(o=>(orderFilter==='All'||(o.fulfillment_status||'pending')===orderFilter)&&[o.order_number,o.customer_name,o.customer_email,o.customer_phone,o.shipping_address?.postal_code,o.shipping_address?.line1,o.shipping_address?.city].some(v=>String(v||'').toLowerCase().includes(q)));
+  const rows=orders.filter(o=>(orderFilter==='All'||(o.fulfillment_status||'pending')===orderFilter)&&[o.order_ref,o.order_number,o.customer_name,o.customer_email,o.customer_phone,o.shipping_address?.postal_code,o.shipping_address?.line1,o.shipping_address?.city].some(v=>String(v||'').toLowerCase().includes(q)));
   if(rows.length)area.append(orderTable(rows));else area.append(h('div',{style:'padding:0 22px 22px'},empty(orders.length?'No orders match this search.':'No orders recorded yet.')));
  }
  update();

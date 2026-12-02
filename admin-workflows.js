@@ -25,7 +25,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   const field=node('input','',wrap);field.type=type;return field;
  }
  function openOrder(parent,o){
-  const a=node('a','btn',parent,o.order_number||'View order');
+  const a=node('a','btn',parent,o.order_ref||o.order_number||'View order');
   a.href='/admin.html?order='+encodeURIComponent(o.id);return a;
  }
  function address(o){
@@ -47,7 +47,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
    const sheet=node('div','',document.body);sheet.id='packingPrint';
    for(const o of selected){
     const slip=node('article','',sheet);node('h1','',slip,'HALONAP');node('h2','',slip,'Packing slip');
-    node('p','',slip,o.order_number);node('pre','',slip,address(o));node('h3','',slip,'Items');node('p','',slip,items(o));
+    node('p','',slip,o.order_ref||o.order_number);node('pre','',slip,address(o));node('h3','',slip,'Items');node('p','',slip,items(o));
    }
    window.addEventListener('afterprint',()=>sheet.remove(),{once:true});window.print();
   });
@@ -89,14 +89,14 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
    if(next)button(p,'Mark '+next.toLowerCase(),async()=>{await read(sb.from('order_returns').update({stage:next}).eq('order_id',o.id).eq('stage',r.stage));await draw()});
    if(r.stage==='Inspected'&&['paid','partially_refunded'].includes(o.payment_status)){
     const msg=node('p','muted',p);
-    button(p,'Refund remaining payment',async b=>{if(confirm('Refund the remaining payment for '+o.order_number+' to the customer?'))await paymentAction('refund',o,b,msg)});
+    button(p,'Refund remaining payment',async b=>{if(confirm('Refund the remaining payment for '+(o.order_ref||o.order_number)+' to the customer?'))await paymentAction('refund',o,b,msg)});
    }
   }
   await draw();
  }
  async function returns(root){
   const p=section(root,'Returns');
-  const rows=await pages(()=>sb.from('order_returns').select('*,customer_orders(id,order_number,payment_status,refund_status)').order('created_at',{ascending:false}).order('order_id'));
+  const rows=await pages(()=>sb.from('order_returns').select('*,customer_orders(id,order_ref,order_number,payment_status,refund_status)').order('created_at',{ascending:false}).order('order_id'));
   if(!rows.length)notice(p,'No returns recorded. Open an order to record a return request.');
   for(const r of rows){
    const row=node('article','panel',p);openOrder(row,r.customer_orders);node('p','',row,r.stage+' · '+r.reason+' · '+ukDate(r.created_at));node('small','',row,'Refund: '+(r.customer_orders.refund_status||'None recorded'));
@@ -111,15 +111,15 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   button(bar,'Download CSV',async()=>{
    if(!start.value||!end.value||start.value>end.value)throw Error('Choose a valid date range.');
    const until=new Date(end.value+'T00:00:00Z');until.setUTCDate(until.getUTCDate()+1);
-   const orders=await pages(()=>sb.from('customer_orders').select('id,order_number,created_at,currency,total_pence,refunded_pence,payment_status').gte('created_at',start.value+'T00:00:00Z').lt('created_at',until.toISOString()).order('created_at').order('id'));
-   const lines=[['Order','Date (UTC)','Currency','Gross including delivery','Delivery','Refunded','Net after refunds','Payment status']];
+   const orders=await pages(()=>sb.from('customer_orders').select('id,order_ref,order_number,created_at,currency,total_pence,refunded_pence,payment_status').gte('created_at',start.value+'T00:00:00Z').lt('created_at',until.toISOString()).order('created_at').order('id'));
+   const lines=[['Order','Stripe payment','Date (UTC)','Currency','Gross including delivery','Delivery','Refunded','Net after refunds','Payment status']];
    let missing=0;
    for(let i=0;i<orders.length;i+=10){
     status.textContent='Preparing '+(i+1)+' of '+orders.length+'…';
     const batch=orders.slice(i,i+10),{shipping}=await api({action:'delivery_amounts',ids:batch.map(o=>o.id)});
     for(const o of batch){
      const amount=n=>(n/100).toFixed(2);if(shipping[o.id]==null)missing++;
-     lines.push([o.order_number,o.created_at,o.currency.toUpperCase(),amount(o.total_pence),shipping[o.id]==null?'':amount(shipping[o.id]),amount(o.refunded_pence||0),amount(o.total_pence-(o.refunded_pence||0)),o.payment_status]);
+     lines.push([o.order_ref||'',o.order_number,o.created_at,o.currency.toUpperCase(),amount(o.total_pence),shipping[o.id]==null?'':amount(shipping[o.id]),amount(o.refunded_pence||0),amount(o.total_pence-(o.refunded_pence||0)),o.payment_status]);
     }
    }
    const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -134,7 +134,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
     pages(()=>sb.from('support_inbox').select('id,body,subject,created_at').eq('email',m.email.toLowerCase()).order('created_at').order('id')),
     pages(()=>sb.from('customer_messages').select('id,message,topic,created_at').eq('email',m.email).order('created_at').order('id')),
     pages(()=>sb.from('support_replies').select('id,body,subject,state,created_at').eq('email',m.email).order('created_at').order('id')),
-    pages(()=>sb.from('customer_orders').select('id,order_number').eq('customer_email',m.email).order('id'))
+    pages(()=>sb.from('customer_orders').select('id,order_ref,order_number').eq('customer_email',m.email).order('id'))
    ]);
    area.replaceChildren();
    node('h3','',area,'Correspondence with '+m.email);

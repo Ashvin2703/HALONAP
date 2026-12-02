@@ -169,6 +169,8 @@ tbody tr:hover{background:#fbfaf6}
 tbody tr:last-child td{border-bottom:0}
 tr.clickable{cursor:pointer}
 td .sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+td.addr{min-width:170px}
+td.addr span{white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cell-strong{font-weight:600}
 .person{display:flex;align-items:center;gap:10px;min-width:0}
