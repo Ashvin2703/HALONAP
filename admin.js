@@ -229,14 +229,16 @@ function overview(root){
 /* ---------- Orders ---------- */
 let orderFilter='All',orderQuery='';
 function orderTable(rows){
- const {wrap,body}=table(['Order','Customer','Products',['Total','num'],'Payment','Fulfilment','']);
+ const {wrap,body}=table(['Order','Customer','Deliver to','Products',['Total','num'],'Payment','Fulfilment','']);
  for(const o of rows){
   const cu=h('td',null,h('div',{class:'person'},h('span',{class:'avatar',text:initials(o.customer_name||o.customer_email)}),h('div',null,h('span',{class:'cell-strong',text:o.customer_name||'Guest'}),h('span',{class:'sub',text:o.customer_email||'No email'}))));
+  const ad=o.shipping_address||{};
+  const addr=h('td',null,h('span',{class:'cell-strong',text:[ad.line1,ad.line2].filter(Boolean).join(', ')||'Address not synced'}),h('span',{class:'sub',text:[ad.city,ad.postal_code].filter(Boolean).join(' ')}));
   const fulfil=h('td',null,badge(o.fulfillment_status||'pending'));if(o.dispatch_email_sent_at)fulfil.append(h('span',{class:'sub',text:'Dispatch email sent'}));
   const manage=btn('Manage',{sm:true});manage.onclick=e=>{e.stopPropagation();details(o,'',manage)};
   const tr=h('tr',{class:'clickable'},
    h('td',null,h('span',{class:'cell-strong',text:orderRef(o)}),h('span',{class:'sub',text:shortDate(o.created_at)})),
-   cu,h('td',{text:itemsText(o)||'—'}),h('td',{class:'num cell-strong',text:money(o.total_pence)}),
+   cu,addr,h('td',{text:itemsText(o)||'—'}),h('td',{class:'num cell-strong',text:money(o.total_pence)}),
    h('td',null,o.payment_status?badge(o.payment_status):'—'),fulfil,h('td',{class:'num'},manage));
   tr.onclick=()=>details(o,'',manage);body.append(tr);
  }
@@ -247,12 +249,12 @@ function ordersPage(root){
  const p=panel(null,{flush:true});root.append(p);
  const bar=h('div',{class:'toolbar',style:'padding:18px 22px'});p.append(bar);
  const area=h('div');p.append(area);
- bar.append(searchBox('Search order, name, email, phone…',orderQuery,v=>{orderQuery=v;update()}),
+ bar.append(searchBox('Search order, name, email, phone, postcode…',orderQuery,v=>{orderQuery=v;update()}),
   chips([['All','All',countOf('All')],...FULFIL.map(s=>[s,pretty(s),countOf(s)])],orderFilter,v=>{orderFilter=v;update()}),
   btn('Refresh',{icon:'refresh',onclick:reload}));
  function update(){
   area.replaceChildren();const q=orderQuery.toLowerCase();
-  const rows=orders.filter(o=>(orderFilter==='All'||(o.fulfillment_status||'pending')===orderFilter)&&[o.order_number,o.customer_name,o.customer_email,o.customer_phone].some(v=>String(v||'').toLowerCase().includes(q)));
+  const rows=orders.filter(o=>(orderFilter==='All'||(o.fulfillment_status||'pending')===orderFilter)&&[o.order_number,o.customer_name,o.customer_email,o.customer_phone,o.shipping_address?.postal_code,o.shipping_address?.line1,o.shipping_address?.city].some(v=>String(v||'').toLowerCase().includes(q)));
   if(rows.length)area.append(orderTable(rows));else area.append(h('div',{style:'padding:0 22px 22px'},empty(orders.length?'No orders match this search.':'No orders recorded yet.')));
  }
  update();
