@@ -25,7 +25,7 @@ export default async function handler(req,res){
   if(['push_key','push_enable'].includes(action))return res.status(200).json(await pushSettings(action,req.body.subscription,user));
   if(action==='checkout_stats')return res.status(200).json(await checkoutStats());
   if(action!=='notify_dispatch'||!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
-  const rows=await database('customer_orders?select=id,order_ref,order_number,items,customer_name,customer_email,tracking_number,fulfillment_status,dispatch_email_sent_at&id=eq.'+encodeURIComponent(order_id));
+  const rows=await database('customer_orders?select=id,order_ref,order_number,items,customer_name,customer_email,tracking_number,carrier,fulfillment_status,dispatch_email_sent_at&id=eq.'+encodeURIComponent(order_id));
   if(rows.length!==1)return res.status(404).json({error:'Order not found'});
   const order=rows[0];
   if(order.fulfillment_status!=='dispatched')return res.status(409).json({error:'Order is not marked as dispatched'});

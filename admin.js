@@ -113,7 +113,7 @@ async function check(){
  if(scanned){const found=await sb.from('customer_orders').select('*').eq(scanned[0],scanned[1]).maybeSingle();if(found.data)details(found.data,null,null,true);else toast('No order found for this packing slip.')}
 }
 async function reload(){
- const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,carrier,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
  if(error)loadError=error.message;else{orders=data||[];loadError='';lastSync=new Date()}
  loadCounts();render();
 }
@@ -270,6 +270,16 @@ let drawerOrderId=null,drawerOpener=null;
 function openDrawer(){const s=$('scrim'),d=$('drawer');d.inert=false;s.hidden=false;requestAnimationFrame(()=>s.classList.add('show'));d.classList.add('open');d.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeDrawer(){const s=$('scrim'),d=$('drawer');if(!d.classList.contains('open'))return;d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true;s.classList.remove('show');setTimeout(()=>{s.hidden=true},200);document.body.style.overflow='';drawerOrderId=null;if(drawerOpener?.isConnected)drawerOpener.focus();drawerOpener=null}
 async function afterOrderChange(id,text){await reload();const fresh=orders.find(x=>x.id===id);if(fresh&&drawerOrderId===id)details(fresh,text)}
+const CARRIER_NAMES={royal_mail:'Royal Mail',evri:'Evri',dpd:'DPD',parcelforce:'Parcelforce'};
+// Courier dropdown; a new order defaults to the courier used last on this device.
+function carrierSelect(o){
+ const sel=h('select',{'aria-label':'Courier'});sel.append(h('option',{value:'',text:'Courier…'}));
+ for(const [v,t] of Object.entries(CARRIER_NAMES))sel.append(h('option',{value:v,text:t}));
+ let last='';try{last=localStorage.getItem('hn-carrier')||''}catch{}
+ sel.value=o.carrier||(CARRIER_NAMES[last]?last:'');
+ sel.onchange=()=>{try{if(sel.value)localStorage.setItem('hn-carrier',sel.value)}catch{}};
+ return sel;
+}
 // Emails the customer after an order is saved as dispatched; returns the status line to show.
 async function dispatchEmailStatus(id){
  try{const result=await adminApi('/api/admin-orders',{action:'notify_dispatch',order_id:id,auto:true});return result.disabled?'automatic dispatch emails are turned off in Settings':result.sent?'dispatch email sent to customer':'dispatch email was already sent earlier'}
@@ -281,13 +291,15 @@ function scanCard(o,flash){
  const status=o.fulfillment_status||'pending';
  if(['dispatched','delivered'].includes(status)){card.append(notice(flash||orderRef(o)+' was already dispatched'+(o.dispatched_at?' on '+ukDate(o.dispatched_at):'')+'. Nothing to do.','success'));return card}
  if(status==='cancelled'||!['paid','partially_refunded'].includes(o.payment_status)){card.append(notice('Do not send this parcel: the order is '+(status==='cancelled'?'cancelled':pretty(o.payment_status||'unpaid').toLowerCase())+'.','danger'));return card}
- const tracking=h('input',{placeholder:'Tracking number (optional)','aria-label':'Tracking number',maxLength:120,autocomplete:'off'});tracking.value=o.tracking_number||'';
+ const carrier=carrierSelect(o);
+ const tracking=h('input',{placeholder:'Tracking number','aria-label':'Tracking number',maxLength:120,autocomplete:'off'});tracking.value=o.tracking_number||'';
  const go=btn('Mark '+orderRef(o)+' dispatched',{kind:'primary'});go.classList.add('scan-go');
  const msg=h('p',{class:'msg',role:'status'});
- card.append(h('p',{class:'scan-who',text:(o.customer_name||'Customer')+' · '+(itemsText(o)||'—')}),tracking,go,msg);
+ card.append(h('p',{class:'scan-who',text:(o.customer_name||'Customer')+' · '+(itemsText(o)||'—')}),carrier,tracking,go,msg);
  go.onclick=async()=>{
+  if(tracking.value.trim()&&!carrier.value){msg.textContent='Choose the courier so the customer gets a tracking link.';carrier.focus();return}
   go.disabled=true;msg.textContent='Saving…';
-  const patch={fulfillment_status:'dispatched',tracking_number:tracking.value.trim()||null,dispatched_at:o.dispatched_at||new Date().toISOString()};
+  const patch={fulfillment_status:'dispatched',carrier:carrier.value||null,tracking_number:tracking.value.trim()||null,dispatched_at:o.dispatched_at||new Date().toISOString()};
   // Only an order still waiting to be packed changes, so scanning the same slip twice does nothing.
   const {data,error}=await sb.from('customer_orders').update(patch).eq('id',o.id).or('fulfillment_status.is.null,fulfillment_status.in.(pending,processing)').select('id');
   if(error){msg.textContent='Save failed: '+error.message;go.disabled=false;return}
@@ -317,9 +329,10 @@ function details(o,flash,opener,scan){
 
  const upd=h('div',{class:'block'},h('h3',{text:'Update fulfilment'}));
  const status=h('select',{'aria-label':'Fulfilment status'});FULFIL.forEach(s=>status.append(h('option',{value:s,text:pretty(s)})));status.value=o.fulfillment_status||'pending';
+ const carrier=carrierSelect(o);
  const tracking=h('input',{placeholder:'Tracking number','aria-label':'Tracking number',maxLength:120});tracking.value=o.tracking_number||'';
  const save=btn('Save order update',{kind:'primary'}),msg=h('p',{class:'msg',role:'status',text:flash||''});
- upd.append(h('div',{class:'form-grid',style:'margin-bottom:12px'},status,tracking),h('div',{class:'toolbar'},save),msg,
+ upd.append(h('div',{class:'form-grid',style:'margin-bottom:12px'},status,carrier,tracking),h('div',{class:'toolbar'},save),msg,
   h('p',{class:'hint',style:'margin-top:10px',text:'Marking an order dispatched emails the customer automatically (if turned on in Settings). Cancelling fulfilment does not refund payment or return stock: use Payments for refunds, and add stock only after goods are returned.'}));
  body.append(upd);
 
@@ -339,8 +352,9 @@ function details(o,flash,opener,scan){
  loadPanel(extra,ops.timeline(extra,o));loadPanel(extra,ops.returnCase(extra,o));
 
  save.onclick=async()=>{
+  if(tracking.value.trim()&&!carrier.value){msg.textContent='Choose the courier so the customer gets a tracking link.';carrier.focus();return}
   save.disabled=true;msg.textContent='Saving…';
-  const patch={fulfillment_status:status.value,tracking_number:tracking.value.trim()||null};
+  const patch={fulfillment_status:status.value,carrier:carrier.value||null,tracking_number:tracking.value.trim()||null};
   if(status.value==='dispatched'&&!o.dispatched_at)patch.dispatched_at=new Date().toISOString();
   const {error}=await sb.from('customer_orders').update(patch).eq('id',o.id);
   let text=error?'Save failed: '+error.message:'Order updated successfully';msg.textContent=text;

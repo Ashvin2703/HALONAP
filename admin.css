@@ -402,6 +402,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Packing-slip scan: big one-tap dispatch card at the top of the order drawer. */
 .scan-card{border:2px solid var(--ink);border-radius:14px;padding:16px}
-.scan-card input{width:100%;margin:10px 0}
+.scan-card input,.scan-card select{width:100%;margin:10px 0 0}
+.scan-go{margin-top:12px}
 .scan-who{font-weight:600}
 .scan-go{width:100%;min-height:52px;font-size:17px;justify-content:center}
