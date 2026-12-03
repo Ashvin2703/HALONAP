@@ -33,7 +33,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   return [o.customer_name,a.line1,a.line2,a.city,a.state,a.postal_code,a.country].filter(Boolean).join('\n');
  }
  function items(o){return (o.items||[]).map(i=>(i.colour||i.name||'Sleep mask')+' × '+i.quantity).join(', ')}
- // A branded packing slip: logo, order details, delivery address, a tick-off item list and a thank-you note.
+ // A branded 100 × 150 mm packing slip: logo, order details, delivery address, a tick-off item list and a thank-you note.
  // Prices are left off so the slip works for gifts.
  function packingSlip(parent,o){
   const a=o.shipping_address||{},ref=o.order_ref||o.order_number||'';
@@ -44,7 +44,6 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   const meta=node('dl','slip-meta',slip);
   const fact=(k,v)=>{const d=node('div','',meta);node('dt','',d,k);node('dd','',d,v)};
   fact('Order date',o.created_at?new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'—');
-  fact('Order number',ref);
   fact('Items',String((o.items||[]).reduce((n,i)=>n+(i.quantity||1),0)));
   const to=node('section','slip-to',slip);node('h3','',to,'Deliver to');
   node('p','slip-name',to,o.customer_name||'Customer');
@@ -57,11 +56,11 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   for(const i of o.items||[]){const r=node('tr','',tb);node('td','',r,'HALONAP 3D Contoured Sleep Mask');node('td','',r,i.colour||i.name||'—');node('td','slip-qty',r,String(i.quantity||1));node('td','slip-tick',r,'☐')}
   const note=node('section','slip-note',slip);
   node('p','slip-thanks',note,'Thank you'+(o.customer_name?', '+o.customer_name.trim().split(/\s+/)[0]:'')+'.');
-  node('p','',note,'Your mask was packed with care. We hope it brings you deeper, darker, more restful nights.');
+  node('p','',note,'Packed with care for deeper, darker, more restful nights.');
   const help=node('div','slip-help',slip);
-  [['Returns','Unused items can be returned within 30 days of delivery. Email us with your order number.'],
-   ['Need help?','Email hello@halonap.com quoting '+ref+', or chat with us at halonap.com (8am–10pm UK time).'],
-   ['Care','Hand wash in cold water (up to 30°C) with mild detergent, rinse and air dry flat. Do not tumble dry or iron.']].forEach(([k,v])=>{const d=node('div','',help);node('h4','',d,k);node('p','',d,v)});
+  [['Returns','Unused items within 30 days of delivery.'],
+   ['Help','hello@halonap.com, quote '+ref+'.'],
+   ['Care','Hand wash cold (max 30°C). Air dry flat.']].forEach(([k,v])=>{const d=node('div','',help);node('h4','',d,k);node('p','',d,v)});
   node('footer','slip-foot',slip,'halonap.com  ·  Sleep well.');
   return slip;
  }
