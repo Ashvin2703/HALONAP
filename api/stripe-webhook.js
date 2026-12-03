@@ -1,5 +1,5 @@
 import {database, syncOrderRefund} from '../lib/commerce.js';
-import {notifyPaidOrder} from '../lib/order-push.js';
+import {notifyPaidOrder,notifyAdmins} from '../lib/order-push.js';
 import {sendOrderConfirmation} from '../lib/customer-emails.js';
 export const config = { api: { bodyParser: false } };
 import crypto from 'node:crypto';
@@ -16,7 +16,12 @@ export default async function handler(req,res){
  const raw=await rawBody(req);if(!verified(raw,req.headers['stripe-signature'],signing))return res.status(400).send('Invalid signature');
  let event;try{event=JSON.parse(raw.toString('utf8'))}catch{return res.status(400).end()}
  if(event.livemode!==true)return res.status(400).send('Live endpoint requires a live event');
- if(['charge.refunded','refund.created','refund.updated','refund.failed'].includes(event.type)){try{const obj=event.data?.object;const pi=typeof obj?.payment_intent==='string'?obj.payment_intent:obj?.payment_intent?.id;if(pi){const rows=await database('customer_orders?select=id,order_number,total_pence&order_number=eq.'+encodeURIComponent(pi));for(const order of rows)await syncOrderRefund(order);}return res.status(200).json({received:true});}catch{return res.status(500).send('Retry later');}}
+ const paymentIntent=obj=>typeof obj?.payment_intent==='string'?obj.payment_intent:obj?.payment_intent?.id;
+ // Refunds: record them on the order. A fully refunded order that has not been dispatched is cancelled,
+ // so it leaves the packing queue. (Dispatched orders keep their status: the parcel is already out.)
+ if(['charge.refunded','refund.created','refund.updated','refund.failed'].includes(event.type)){try{const pi=paymentIntent(event.data?.object);if(pi){const rows=await database('customer_orders?select=id,order_number,total_pence,fulfillment_status&order_number=eq.'+encodeURIComponent(pi));for(const order of rows){const patch=await syncOrderRefund(order);if(patch.payment_status==='refunded'&&['pending','processing',null,undefined].includes(order.fulfillment_status))await database('customer_orders?id=eq.'+encodeURIComponent(order.id),{method:'PATCH',body:JSON.stringify({fulfillment_status:'cancelled'})});}}return res.status(200).json({received:true});}catch{return res.status(500).send('Retry later');}}
+ // Chargebacks: alert every admin phone with the deadline, because an unanswered dispute is lost automatically.
+ if(event.type==='charge.dispute.created'){try{const d=event.data?.object||{};const pi=paymentIntent(d);const rows=pi?await database('customer_orders?select=id,order_ref,order_number&order_number=eq.'+encodeURIComponent(pi)):[];const o=rows[0];const amount=new Intl.NumberFormat('en-GB',{style:'currency',currency:d.currency||'gbp'}).format((d.amount||0)/100);const due=d.evidence_details?.due_by?new Date(d.evidence_details.due_by*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Europe/London'}):null;await notifyAdmins(o?.id||null,'Chargeback opened'+(o?' on '+(o.order_ref||o.order_number):'')+' · '+amount+(due?' · respond in Stripe by '+due:'')+'.');return res.status(200).json({received:true});}catch(error){console.error('Dispute alert:',error.message);return res.status(500).send('Retry later');}}
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return res.status(200).json({received:true});
  const session=event.data?.object;
  if(session?.payment_status!=='paid')return res.status(200).json({received:true});
