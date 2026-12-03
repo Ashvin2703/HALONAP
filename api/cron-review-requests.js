@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {database} from '../lib/commerce.js';
 import {mailer,reviewRequestEmail,sendOnce} from '../lib/customer-emails.js';
+import {registerPendingTracking} from '../lib/tracking.js';
 
 // Runs daily from Vercel Cron (vercel.json). Vercel sends "Authorization: Bearer $CRON_SECRET".
 const DAY=86400000;
@@ -33,6 +34,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(!process.env.CRON_SECRET)return res.status(503).json({error:'CRON_SECRET is not configured'});
  if(!authorised(req))return res.status(401).json({error:'Unauthorised'});
- try{return res.status(200).json(await sendDueReviewRequests())}
+ // Also registers any dispatched parcel that 17TRACK missed, so it still gets marked delivered.
+ try{const tracking=await registerPendingTracking().catch(err=>({error:err?.message}));return res.status(200).json({...await sendDueReviewRequests(),tracking})}
  catch(err){console.error('Review request run failed',err?.message);return res.status(500).json({error:'Review requests failed'})}
 }

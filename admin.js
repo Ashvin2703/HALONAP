@@ -113,7 +113,7 @@ async function check(){
  if(scanned){const found=await sb.from('customer_orders').select('*').eq(scanned[0],scanned[1]).maybeSingle();if(found.data)details(found.data,null,null,true);else toast('No order found for this packing slip.')}
 }
 async function reload(){
- const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,carrier,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,carrier,tracking_status,tracking_event,tracking_event_at,delivered_at,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
  if(error)loadError=error.message;else{orders=data||[];loadError='';lastSync=new Date()}
  loadCounts();render();
 }
@@ -321,6 +321,10 @@ function details(o,flash,opener,scan){
   h('div',{class:'fact'},h('span',{text:'Payment'}),o.payment_status?badge(o.payment_status):'—',o.refunded_pence?h('div',{class:'sub muted',text:'Refunded '+money(o.refunded_pence)}):null),
   h('div',{class:'fact'},h('span',{text:'Fulfilment'}),badge(o.fulfillment_status||'pending'))));
  body.append(h('div',{class:'block'},h('h3',{text:'Items'}),h('p',{text:itemsText(o)||'—'})));
+ // Latest courier scan from 17TRACK (orders are marked delivered automatically when it says so).
+ if(o.tracking_status||o.delivered_at)body.append(h('div',{class:'block'},h('h3',{text:'Courier tracking'}),
+  h('p',{class:'cell-strong',text:o.delivered_at?'Delivered '+ukDate(o.delivered_at):pretty(String(o.tracking_status).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase())}),
+  o.tracking_event?h('p',{class:'muted',text:o.tracking_event+(o.tracking_event_at?' · '+ukDate(o.tracking_event_at):'')}):null));
  const a=o.shipping_address||{};
  const cust=h('div',{class:'block'},h('h3',{text:'Customer'}),h('p',{class:'cell-strong',text:o.customer_name||'Guest'}));
  if(o.customer_email)cust.append(h('p',null,h('a',{href:'mailto:'+encodeURIComponent(o.customer_email),text:o.customer_email})));

@@ -9,5 +9,11 @@
     "api/chat-ai.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/stripe-test-webhook",
+      "destination": "/api/stripe-webhook?mode=test"
+    }
+  ]
 }

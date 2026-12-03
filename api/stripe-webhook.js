@@ -1,6 +1,7 @@
 import {database, syncOrderRefund} from '../lib/commerce.js';
 import {notifyPaidOrder,notifyAdmins} from '../lib/order-push.js';
 import {sendOrderConfirmation} from '../lib/customer-emails.js';
+import {handleTestWebhook} from '../lib/stripe-test-webhook.js';
 export const config = { api: { bodyParser: false } };
 import crypto from 'node:crypto';
 const SUPABASE='https://ufhobvpuwhainuheewxb.supabase.co';
@@ -11,6 +12,7 @@ async function rawBody(req){if(Buffer.isBuffer(req.body))return req.body;if(type
 function verified(payload,header,secret){const fields=Object.fromEntries((header||'').split(',').map(p=>p.split('=')));const t=Number(fields.t);if(!t||Math.abs(Date.now()/1000-t)>300)return false;const expected=crypto.createHmac('sha256',secret).update(t+'.'+payload.toString('utf8')).digest('hex');return (header||'').split(',').some(part=>{if(!part.startsWith('v1='))return false;const actual=part.slice(3);return actual.length===expected.length&&crypto.timingSafeEqual(Buffer.from(actual),Buffer.from(expected))})}
 export default async function handler(req,res){
  if(req.method!=='POST')return res.status(405).end();
+ if(req.query?.mode==='test')return handleTestWebhook(req,res,await rawBody(req));
  const signing=process.env.STRIPE_WEBHOOK_SECRET,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!signing||!key||!process.env.STRIPE_SECRET_KEY)return res.status(503).send('Webhook not configured');
  const raw=await rawBody(req);if(!verified(raw,req.headers['stripe-signature'],signing))return res.status(400).send('Invalid signature');
