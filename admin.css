@@ -275,7 +275,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .btn[hidden],#packingPrint{display:none}
 @media print{
   body:has(#packingPrint)>:not(#packingPrint){display:none!important}
-  #packingPrint{display:block}
+  html,body:has(#packingPrint){margin:0!important;padding:0!important;background:#fff!important;width:100mm}
+  #packingPrint{display:block;margin:0;padding:0}
+  #packingPrint .slip{margin:0}
   #packingPrint .slip:last-child{break-after:auto;page-break-after:auto}
 }
 
@@ -361,8 +363,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Packing slip: one 100 × 150 mm label per order (printed from Packing & Dispatch).
    Black on white with borders, so it also prints cleanly on thermal label printers. */
-@page{size:100mm 150mm;margin:4mm}
-.slip{box-sizing:border-box;width:92mm;height:142mm;overflow:hidden;display:flex;flex-direction:column;font-family:var(--sans);color:#000;font-size:8pt;line-height:1.35;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid}
+@page{size:100mm 150mm;margin:0}
+.slip{box-sizing:border-box;width:100mm;height:150mm;padding:5mm 5mm 4mm;overflow:hidden;display:flex;flex-direction:column;font-family:var(--sans);color:#000;font-size:8pt;line-height:1.35;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid}
 .slip p{margin:0}
 .slip-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:2.5mm;border-bottom:.6mm solid #000}
 .slip-logo{height:7mm;width:auto}
