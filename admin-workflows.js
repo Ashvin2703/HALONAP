@@ -53,7 +53,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   const table=node('table','slip-items',slip);
   const hr=node('tr','',node('thead','',table));['Item','Colour','Qty','Packed'].forEach(t=>node('th','',hr,t));
   const tb=node('tbody','',table);
-  for(const i of o.items||[]){const r=node('tr','',tb);node('td','',r,'HALONAP 3D Contoured Sleep Mask');node('td','',r,i.colour||i.name||'—');node('td','slip-qty',r,String(i.quantity||1));node('td','slip-tick',r,'☐')}
+  for(const i of o.items||[]){const r=node('tr','',tb);node('td','',r,'3D Contoured Sleep Mask');node('td','',r,i.colour||i.name||'—');node('td','slip-qty',r,String(i.quantity||1));node('td','slip-tick',r,'☐')}
   const note=node('section','slip-note',slip);
   node('p','slip-thanks',note,'Thank you'+(o.customer_name?', '+o.customer_name.trim().split(/\s+/)[0]:'')+'.');
   node('p','',note,'Packed with care for deeper, darker, more restful nights.');
