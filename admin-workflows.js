@@ -33,6 +33,23 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   return [o.customer_name,a.line1,a.line2,a.city,a.state,a.postal_code,a.country].filter(Boolean).join('\n');
  }
  function items(o){return (o.items||[]).map(i=>(i.colour||i.name||'Sleep mask')+' × '+i.quantity).join(', ')}
+ // Scanning the slip's QR code opens this order in admin, ready to mark as dispatched.
+ function dispatchLink(o){
+  return location.origin+'/admin.html?'+(o.order_ref?'d='+encodeURIComponent(o.order_ref):'dispatch='+encodeURIComponent(o.id));
+ }
+ // Draws the QR code as black squares in an SVG, so it prints crisp on a thermal printer.
+ function dispatchQr(text){
+  if(typeof window.qrcode!=='function')return null;
+  const qr=window.qrcode(0,'M');qr.addData(text);qr.make();
+  const n=qr.getModuleCount(),q=2,ns='http://www.w3.org/2000/svg';
+  let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))d+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 '+(n+2*q)+' '+(n+2*q));svg.setAttribute('class','slip-qr');
+  svg.setAttribute('shape-rendering','crispEdges');svg.setAttribute('role','img');svg.setAttribute('aria-label','Dispatch QR code');
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','#000');svg.append(path);
+  return svg;
+ }
  // A branded 100 × 150 mm packing slip: logo, order details, delivery address, a tick-off item list and a thank-you note.
  // Prices are left off so the slip works for gifts.
  function packingSlip(parent,o){
@@ -45,11 +62,13 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   const fact=(k,v)=>{const d=node('div','',meta);node('dt','',d,k);node('dd','',d,v)};
   fact('Order date',o.created_at?new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'—');
   fact('Items',String((o.items||[]).reduce((n,i)=>n+(i.quantity||1),0)));
-  const to=node('section','slip-to',slip);node('h3','',to,'Deliver to');
-  node('p','slip-name',to,o.customer_name||'Customer');
-  node('p','',to,[a.line1,a.line2].filter(Boolean).join(', '));
-  node('p','',to,[a.city,a.state].filter(Boolean).join(', '));
-  node('p','slip-postcode',to,[a.postal_code,a.country==='GB'?'United Kingdom':a.country].filter(Boolean).join('  ·  '));
+  const to=node('section','slip-to',slip),addr=node('div','slip-addr',to);node('h3','',addr,'Deliver to');
+  node('p','slip-name',addr,o.customer_name||'Customer');
+  node('p','',addr,[a.line1,a.line2].filter(Boolean).join(', '));
+  node('p','',addr,[a.city,a.state].filter(Boolean).join(', '));
+  node('p','slip-postcode',addr,[a.postal_code,a.country==='GB'?'United Kingdom':a.country].filter(Boolean).join('  ·  '));
+  const code=dispatchQr(dispatchLink(o));
+  if(code){const scan=node('div','slip-scan',to);scan.append(code);node('p','',scan,'Scan to dispatch')}
   const table=node('table','slip-items',slip);
   const hr=node('tr','',node('thead','',table));['Item','Colour','Qty','Packed'].forEach(t=>node('th','',hr,t));
   const tb=node('tbody','',table);

@@ -103,10 +103,14 @@ async function check(){
  // Links like /admin.html?order=<id> (packing queue, returns, inbox, push alerts) open that order.
  const chatTarget=new URLSearchParams(location.search).get('chat');
  if(chatTarget&&/^[0-9a-f-]{36}$/i.test(chatTarget)){chatSelected=chatTarget;page='live-chat';history.replaceState(null,'',location.pathname+'#live-chat')}
- const target=new URLSearchParams(location.search).get('order');
- if(target){page='orders';history.replaceState(null,'',location.pathname+'#orders')}
+ const params=new URLSearchParams(location.search),target=params.get('order');
+ // Packing slip QR codes open /admin.html?d=HN-1001 (or ?dispatch=<id>) with a one-tap dispatch button.
+ const scanRef=params.get('d'),scanId=params.get('dispatch');
+ const scanned=/^HN-\d{1,9}$/i.test(scanRef||'')?['order_ref',scanRef.toUpperCase()]:/^[0-9a-f-]{36}$/i.test(scanId||'')?['id',scanId]:null;
+ if(target||scanned){page='orders';history.replaceState(null,'',location.pathname+'#orders')}
  await reload();watchChats();
  if(target){const found=await sb.from('customer_orders').select('*').eq('id',target).maybeSingle();if(found.data)details(found.data);else toast('This order could not be loaded.')}
+ if(scanned){const found=await sb.from('customer_orders').select('*').eq(scanned[0],scanned[1]).maybeSingle();if(found.data)details(found.data,null,null,true);else toast('No order found for this packing slip.')}
 }
 async function reload(){
  const {data,error}=await sb.from('customer_orders').select('id,order_ref,order_number,items,total_pence,currency,payment_status,fulfillment_status,tracking_number,customer_name,customer_email,customer_phone,shipping_address,created_at,dispatched_at,refunded_pence,refund_status,attribution,inventory_issue,dispatch_email_sent_at,confirmation_email_sent_at,review_request_sent_at').order('created_at',{ascending:false}).limit(500);
@@ -266,11 +270,38 @@ let drawerOrderId=null,drawerOpener=null;
 function openDrawer(){const s=$('scrim'),d=$('drawer');d.inert=false;s.hidden=false;requestAnimationFrame(()=>s.classList.add('show'));d.classList.add('open');d.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeDrawer(){const s=$('scrim'),d=$('drawer');if(!d.classList.contains('open'))return;d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true;s.classList.remove('show');setTimeout(()=>{s.hidden=true},200);document.body.style.overflow='';drawerOrderId=null;if(drawerOpener?.isConnected)drawerOpener.focus();drawerOpener=null}
 async function afterOrderChange(id,text){await reload();const fresh=orders.find(x=>x.id===id);if(fresh&&drawerOrderId===id)details(fresh,text)}
-function details(o,flash,opener){
+// Emails the customer after an order is saved as dispatched; returns the status line to show.
+async function dispatchEmailStatus(id){
+ try{const result=await adminApi('/api/admin-orders',{action:'notify_dispatch',order_id:id,auto:true});return result.disabled?'automatic dispatch emails are turned off in Settings':result.sent?'dispatch email sent to customer':'dispatch email was already sent earlier'}
+ catch(err){return 'but dispatch email failed: '+err.message+' Save again to retry.'}
+}
+// The card a packing-slip scan opens: one tap marks the order dispatched and emails the customer.
+function scanCard(o,flash){
+ const card=h('div',{class:'block scan-card'},h('h3',{text:'Scan to dispatch'}));
+ const status=o.fulfillment_status||'pending';
+ if(['dispatched','delivered'].includes(status)){card.append(notice(flash||orderRef(o)+' was already dispatched'+(o.dispatched_at?' on '+ukDate(o.dispatched_at):'')+'. Nothing to do.','success'));return card}
+ if(status==='cancelled'||!['paid','partially_refunded'].includes(o.payment_status)){card.append(notice('Do not send this parcel: the order is '+(status==='cancelled'?'cancelled':pretty(o.payment_status||'unpaid').toLowerCase())+'.','danger'));return card}
+ const tracking=h('input',{placeholder:'Tracking number (optional)','aria-label':'Tracking number',maxLength:120,autocomplete:'off'});tracking.value=o.tracking_number||'';
+ const go=btn('Mark '+orderRef(o)+' dispatched',{kind:'primary'});go.classList.add('scan-go');
+ const msg=h('p',{class:'msg',role:'status'});
+ card.append(h('p',{class:'scan-who',text:(o.customer_name||'Customer')+' · '+(itemsText(o)||'—')}),tracking,go,msg);
+ go.onclick=async()=>{
+  go.disabled=true;msg.textContent='Saving…';
+  const patch={fulfillment_status:'dispatched',tracking_number:tracking.value.trim()||null,dispatched_at:o.dispatched_at||new Date().toISOString()};
+  // Only an order still waiting to be packed changes, so scanning the same slip twice does nothing.
+  const {data,error}=await sb.from('customer_orders').update(patch).eq('id',o.id).or('fulfillment_status.is.null,fulfillment_status.in.(pending,processing)').select('id');
+  if(error){msg.textContent='Save failed: '+error.message;go.disabled=false;return}
+  const text=data?.length?orderRef(o)+' dispatched · '+await dispatchEmailStatus(o.id):orderRef(o)+' was already dispatched. Nothing changed.';
+  toast(text);await reload();const fresh=orders.find(x=>x.id===o.id);if(fresh&&drawerOrderId===o.id)details(fresh,text,null,true);
+ };
+ return card;
+}
+function details(o,flash,opener,scan){
  if(opener)drawerOpener=opener;
  const wasOpen=drawerOrderId===o.id;drawerOrderId=o.id;
  $('drawerTitle').textContent=orderRef(o);
  const body=$('drawerBody');body.replaceChildren();
+ if(scan)body.append(scanCard(o,flash));
  if(o.inventory_issue)body.append(notice('Stock action required: '+o.inventory_issue,'danger'));
  body.append(h('div',{class:'facts'},
   h('div',{class:'fact'},h('span',{text:'Placed'}),ukDate(o.created_at)),
@@ -313,7 +344,7 @@ function details(o,flash,opener){
   if(status.value==='dispatched'&&!o.dispatched_at)patch.dispatched_at=new Date().toISOString();
   const {error}=await sb.from('customer_orders').update(patch).eq('id',o.id);
   let text=error?'Save failed: '+error.message:'Order updated successfully';msg.textContent=text;
-  if(!error&&status.value==='dispatched'){msg.textContent='Order updated · sending dispatch email…';try{const result=await adminApi('/api/admin-orders',{action:'notify_dispatch',order_id:o.id,auto:true});text=result.disabled?'Order updated · automatic dispatch emails are turned off in Settings':result.sent?'Order updated · dispatch email sent to customer':'Order updated · dispatch email was already sent earlier'}catch(err){text='Order updated, but dispatch email failed: '+err.message+' Save again to retry.'}msg.textContent=text}
+  if(!error&&status.value==='dispatched'){msg.textContent='Order updated · sending dispatch email…';const r=await dispatchEmailStatus(o.id);text='Order updated'+(r.startsWith('but')?', ':' · ')+r;msg.textContent=text}
   save.disabled=false;
   if(!error){toast(text);await afterOrderChange(o.id,text)}
  };
