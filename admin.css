@@ -277,7 +277,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   body:has(#packingPrint)>:not(#packingPrint){display:none!important}
   html,body:has(#packingPrint){margin:0!important;padding:0!important;background:#fff!important}
   #packingPrint{display:block;margin:0;padding:0}
-  #packingPrint .slip{margin:0}
+  /* Each label is page-shaped (100:150, a hair shorter for rounding) with its content centred.
+     aspect-ratio rather than mm or vh, because Safari scales print layout and treats vh as the window height. */
+  #packingPrint .slip{margin:0 auto;aspect-ratio:100/149;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
   #packingPrint .slip:last-child{break-after:auto;page-break-after:auto}
 }
 
@@ -362,12 +364,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.chat-call,.chat-call-icon,.chat-call-icon span{animation:none!important}}
 
 /* Packing slip: one 100 × 150 mm label per order (printed from Packing & Dispatch).
-   Black on white with borders, so it also prints cleanly on thermal label printers. */
+   Pure black on white (logo included) so it prints cleanly on thermal label printers. */
 @page{size:100mm 150mm;margin:0}
-.slip{box-sizing:border-box;width:100%;max-width:100mm;padding:3mm 4mm;display:block;font-family:var(--sans);color:#000;font-size:8pt;line-height:1.35;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid}
+.slip{box-sizing:border-box;width:100%;max-width:100mm;padding:3mm 4mm;display:block;font-family:var(--sans);color:#000;font-weight:500;font-size:8pt;line-height:1.35;margin:0 auto;break-after:page;page-break-after:always;break-inside:avoid}
 .slip p{margin:0}
 .slip-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:2mm;border-bottom:.6mm solid #000}
-.slip-logo{height:6mm;width:auto}
+.slip-logo{height:6mm;width:auto;filter:brightness(0)} /* solid black logo for thermal printers */
 .slip-title{text-align:right}
 .slip-eyebrow{font-size:6pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .slip-ref{font-size:14pt;font-weight:800;letter-spacing:.02em;line-height:1.1}
@@ -380,7 +382,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .slip-postcode{font-size:10pt;font-weight:800;letter-spacing:.05em;margin-top:.5mm!important}
 .slip-items{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin-bottom:0;font-size:7.5pt}
 .slip-items th{text-align:left;background:none;font-size:5.8pt;letter-spacing:.1em;text-transform:uppercase;color:#000;border-bottom:.3mm solid #000;padding:1mm 0}
-.slip-items td{padding:1mm 1mm 1mm 0;border-bottom:.2mm solid #999;vertical-align:middle}
+.slip-items td{padding:1mm 1mm 1mm 0;border-bottom:.2mm solid #000;vertical-align:middle}
 .slip-items th{padding-right:1mm}
 .slip-items th:nth-child(n+3),.slip-qty,.slip-tick{text-align:center;width:11mm}
 .slip-items th:nth-child(2),.slip-items td:nth-child(2){width:14mm}
