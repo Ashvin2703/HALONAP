@@ -1,6 +1,8 @@
 /* Isolated Christmas layer: no commerce, auth, data, analytics or copy changes. */
 (() => {
   'use strict';
+  // Switches itself off after Twelfth Night (6 Jan 2027, UK time).
+  if (Date.now() >= Date.parse('2027-01-07T00:00:00Z')) return;
   if (document.querySelector('[data-hn-christmas]')) return;
   const base = '/seasonal/assets/';
   const items = [];
