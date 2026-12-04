@@ -1,25 +1,50 @@
-/* Seasonal artwork only. Remove the two seasonal includes to disable. */
-.hn-xmas-host{position:relative}
-.hn-xmas{position:absolute;display:block;pointer-events:none!important;user-select:none;z-index:2;visibility:hidden;contain:layout style;line-height:0}
-.hn-xmas img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none!important}
-.hn-xmas[data-placed]{visibility:visible}
-.hn-xmas--garland-left,.hn-xmas--garland-right{width:180px;height:60px;top:calc(100% - 4px);visibility:visible;overflow:hidden}
-.hn-xmas--garland-left{left:0}.hn-xmas--garland-right{right:0;transform:scaleX(-1)}
-.hn-xmas-lights{position:absolute;left:0;right:0;top:100%;height:5px;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,#ffe9b3 0 1px,#ffd68a80 2px,transparent 5px) 0 0/66px 5px repeat-x;animation:hn-xmas-glow 5s ease-in-out 4}
-.hn-xmas--tree{width:160px;height:240px}.hn-xmas--lantern{width:92px;height:120px}
-.hn-xmas--gifts{width:70px;height:60px}.hn-xmas--pine{width:120px;height:42px}
-.hn-xmas--reindeer{width:76px;height:100px;overflow:hidden}.hn-xmas--reindeer img{animation:hn-xmas-peek 8s ease-in-out 2}
-.hn-xmas--santa{width:75px;height:113px}.hn-xmas--globe{width:78px;height:90px}
-.hn-xmas-snow{position:absolute;inset:7% 13% 30%;border-radius:50%;overflow:hidden;pointer-events:none}
-.hn-xmas-snow i{position:absolute;top:0;width:2px;height:2px;border-radius:50%;background:#fff;animation:hn-xmas-snow 4s linear 4;opacity:0}
-.hn-xmas-snow i:nth-child(1){left:23%}.hn-xmas-snow i:nth-child(2){left:70%;animation-delay:1.1s}.hn-xmas-snow i:nth-child(3){left:50%;animation-delay:2.3s}
-.hn-xmas-flight{position:absolute;top:90px;left:0;width:52px;height:78px;pointer-events:none;z-index:2;animation:hn-xmas-fly 8s ease-in-out both;will-change:transform;visibility:visible}
-.hn-xmas-flight img{animation:none}
-body.shop-open .hn-xmas-flight{display:none}
-@keyframes hn-xmas-fly{0%{transform:translateX(-90px) rotate(8deg);opacity:0}12%{opacity:.9}85%{opacity:.9}100%{transform:translateX(calc(100vw + 90px)) translateY(-30px) rotate(-6deg);opacity:0}}
-@keyframes hn-xmas-glow{0%,100%{opacity:.45}50%{opacity:1}}
-@keyframes hn-xmas-peek{0%,100%{transform:translateY(5px)}50%{transform:translateY(0)}}
-@keyframes hn-xmas-snow{0%{transform:translateY(-3px);opacity:0}25%{opacity:.7}100%{transform:translateY(48px);opacity:0}}
-@media(max-width:750px){.hn-xmas--tree{width:44px;height:66px}.hn-xmas--garland-left,.hn-xmas--garland-right{width:100px;height:34px;top:calc(100% - 3px)}.hn-xmas--pine{width:75px;height:26px}.hn-xmas--globe{width:48px;height:56px}.hn-xmas--lantern,.hn-xmas--santa,.hn-xmas--gifts,.hn-xmas--reindeer,.hn-xmas-flight{display:none}}
-@media(prefers-reduced-motion:reduce){.hn-xmas,.hn-xmas *,.hn-xmas-lights{animation:none!important;will-change:auto}.hn-xmas-flight{display:none}.hn-xmas-snow{display:none}}
-@media print{.hn-xmas,.hn-xmas-lights{display:none!important}}
+/* HALONAP Christmas 2026, "Midnight & Gold". Decoration only: no copy, commerce or layout changes.
+   Remove the two /seasonal/christmas.* includes from index.html to switch it off. */
+.hnx{pointer-events:none!important;user-select:none;-webkit-user-select:none}
+.hnx-layer{position:absolute;inset:0;z-index:3;overflow:hidden}
+
+/* Fairy lights: a fine wire in soft swags with warm bulbs */
+.hnx-lights{position:absolute;left:0;right:0;top:30px;height:70px}
+.hnx-lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hnx-lights path{fill:none;stroke:#1d1b17;stroke-opacity:.55;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.hnx-bulb{position:absolute;width:7px;height:10px;margin:-1px 0 0 -3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 38%,#fffaf0 0 18%,#ffd98a 45%,#e3a819 100%);box-shadow:0 0 6px 2px rgba(255,205,110,.55),0 0 16px 4px rgba(255,190,80,.22);animation:hnx-twinkle 3.6s ease-in-out infinite;transform-origin:50% 0}
+.hnx-bulb::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3.5px;border-radius:1px;background:#6f6656}
+.hnx-bulb:nth-child(3n){animation-delay:-1.2s;animation-duration:4.2s}
+.hnx-bulb:nth-child(3n+1){animation-delay:-2.4s}
+.hnx-bulb:nth-child(4n){animation-duration:5s}
+
+/* Hanging baubles on silk threads */
+.hnx-bauble{position:absolute;top:34px;width:var(--s,46px);transform-origin:50% 0;animation:hnx-sway var(--d,7s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+.hnx-bauble i{display:block;width:1px;height:var(--l,90px);margin:0 auto;background:linear-gradient(#e9d39a00,#e9d39acc 30%,#e9d39a)}
+.hnx-bauble svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+
+/* Snow */
+.hnx-snow{position:absolute;inset:0;width:100%;height:100%}
+
+/* Footer greeting */
+.hnx-greeting{display:flex;align-items:center;justify-content:center;gap:18px;max-width:1248px;margin:0 auto;padding:34px 36px 0;color:#e8cf8f;position:relative;z-index:1}
+.hnx-greeting::before,.hnx-greeting::after{content:"";flex:1;height:1px;max-width:260px;background:linear-gradient(90deg,transparent,#c9a24a)}
+.hnx-greeting::after{background:linear-gradient(90deg,#c9a24a,transparent)}
+.hnx-greeting span{font:italic 400 clamp(17px,1.6vw,21px)/1.3 'Playfair Display',Georgia,serif;letter-spacing:.01em;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.hnx-greeting svg{width:13px;height:13px;flex:none}
+.hnx-stars{position:absolute;inset:48px 0 0;overflow:hidden;z-index:0}
+.hnx-star{position:absolute;width:var(--s,8px);height:var(--s,8px);color:#e8cf8f;opacity:.0;animation:hnx-star var(--d,6s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+.hnx-star svg{width:100%;height:100%;display:block}
+.halonap-reference-footer.hnx-host{position:relative}
+.halonap-reference-footer.hnx-host>*:not(.hnx-stars){position:relative;z-index:1}
+
+@keyframes hnx-twinkle{0%,100%{opacity:1;filter:brightness(1)}45%{opacity:.62;filter:brightness(.85)}55%{opacity:.95}}
+@keyframes hnx-sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+@keyframes hnx-star{0%,100%{opacity:.08;transform:scale(.7)}50%{opacity:.55;transform:scale(1)}}
+
+@media(max-width:750px){
+ .hnx-lights{top:26px;height:46px}
+ .hnx-bulb{width:6px;height:8px;margin-left:-3px}
+ .hnx-bauble{top:28px}.hnx-bauble[data-desktop]{display:none}
+ .hnx-greeting{padding:28px 20px 0;gap:12px}
+ .hnx-greeting::before,.hnx-greeting::after{max-width:70px}
+ .hnx-greeting span{font-size:16px;gap:9px}
+}
+@media(max-width:380px){.hnx-greeting::before,.hnx-greeting::after{display:none}}
+@media(prefers-reduced-motion:reduce){.hnx,.hnx *{animation:none!important}.hnx-star{opacity:.35}.hnx-snow{display:none}}
+@media print{.hnx{display:none!important}}
