@@ -151,7 +151,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
   const rows=await pages(()=>sb.from('order_returns').select('*,customer_orders(id,order_ref,order_number,payment_status,refund_status)').order('created_at',{ascending:false}).order('order_id'));
   if(!rows.length)notice(p,'No returns recorded. Open an order to record a return request.');
   for(const r of rows){
-   const row=node('article','panel',p);openOrder(row,r.customer_orders);node('p','',row,r.stage+' · '+r.reason+' · '+ukDate(r.created_at));node('small','',row,'Refund: '+(r.customer_orders.refund_status||'None recorded'));
+   const row=node('article','panel',p),o=r.customer_orders;if(o)openOrder(row,o);else node('strong','',row,'Order no longer available');node('p','',row,r.stage+' · '+r.reason+' · '+ukDate(r.created_at));node('small','',row,'Refund: '+(o?.refund_status||'None recorded'));
   }
  }
  const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -171,7 +171,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
     const batch=orders.slice(i,i+10),{shipping}=await api({action:'delivery_amounts',ids:batch.map(o=>o.id)});
     for(const o of batch){
      const amount=n=>(n/100).toFixed(2);if(shipping[o.id]==null)missing++;
-     lines.push([o.order_ref||'',o.order_number,o.created_at,o.currency.toUpperCase(),amount(o.total_pence),shipping[o.id]==null?'':amount(shipping[o.id]),amount(o.refunded_pence||0),amount(o.total_pence-(o.refunded_pence||0)),o.payment_status]);
+     lines.push([o.order_ref||'',o.order_number,o.created_at,String(o.currency||'gbp').toUpperCase(),amount(o.total_pence),shipping[o.id]==null?'':amount(shipping[o.id]),amount(o.refunded_pence||0),amount(o.total_pence-(o.refunded_pence||0)),o.payment_status]);
     }
    }
    const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -192,7 +192,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
    node('h3','',area,'Correspondence with '+m.email);
    const history=[...incoming.map(x=>({...x,who:'Received'})),...form.map(x=>({...x,who:'Contact form',body:x.message,subject:x.topic})),...replies.map(x=>({...x,who:x.state==='sent'?'Sent':'Delivery unconfirmed'}))].sort((a,b)=>a.created_at.localeCompare(b.created_at));
    for(const x of history){
-    const entry=node('details','',area);node('summary','',entry,ukDate(x.created_at)+' · '+x.who+' · '+x.subject);node('pre','mail-text',entry,x.body);
+    const entry=node('details','',area);node('summary','',entry,ukDate(x.created_at)+' · '+x.who+' · '+(x.subject||'(No subject)'));node('pre','mail-text',entry,x.body);
    }
    if(orders.length){node('h3','',area,'Related orders');const links=node('div','toolbar',area);for(const o of orders)openOrder(links,o)}
    const label=node('label','',area,'Reply to '+m.email),draft=node('textarea','reply-draft',label);draft.maxLength=12000;draft.rows=5;
@@ -214,7 +214,7 @@ function createAdminWorkflows({sb,node,section,notice,details,adminApi,ukDate,pa
    list.replaceChildren();
    if(!rows.length)notice(list,'No synced email yet. Select Sync inbox to check the mailbox.');
    for(const m of rows){
-    const box=node('details','panel',list);node('summary','',box,m.subject+' · '+m.email+' · '+ukDate(m.created_at));node('pre','mail-text',box,m.body);correspondence(box,m,'inbox');
+    const box=node('details','panel',list);node('summary','',box,(m.subject||'(No subject)')+' · '+m.email+' · '+ukDate(m.created_at));node('pre','mail-text',box,m.body);correspondence(box,m,'inbox');
    }
    if(rows.length===limit)button(list,'Show more synced messages',async()=>{limit+=30;await show()});
   }

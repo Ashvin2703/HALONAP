@@ -29,7 +29,9 @@
    bar.style.cssText='position:sticky;top:0;z-index:1000;background:#203657;color:#fff;text-align:center;padding:12px 16px;font:600 14px/1.4 system-ui,sans-serif';
    document.body.prepend(bar);
   }
-  for(const link of document.querySelectorAll('a[href^="mailto:"]')){const old=link.getAttribute('href').slice(7);link.href='mailto:'+s.support_email;if(link.textContent.trim()===old)link.textContent=s.support_email;}
+  // Point contact links at the Admin Studio support address, keeping any ?subject= the link already had.
+  const support=typeof s.support_email==='string'&&/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(s.support_email.trim())?s.support_email.trim():null;
+  if(support)for(const link of document.querySelectorAll('a[href^="mailto:"]')){const [old,query]=link.getAttribute('href').slice(7).split(/\?(.*)/s);link.href='mailto:'+support+(query?'?'+query:'');let shown=old;try{shown=decodeURIComponent(old)}catch(e){}if(link.textContent.trim()===shown)link.textContent=support;}
   window.halonapSettings=s;window.dispatchEvent(new CustomEvent('halonap:settings',{detail:s}));
  }).catch(()=>{});
 })();

@@ -397,11 +397,11 @@ async function products(root){
  for(const item of data||[]){
   const isLow=item.stock_quantity!==null&&item.stock_quantity<low;
   const card=h('section',{class:'panel product-card'});grid.append(card);
-  card.append(h('div',{class:'product-head'},h('span',{class:'swatch',style:'background:'+(SWATCH[item.colour]||'#ddd')}),h('div',{style:'flex:1;min-width:0'},h('h3',{text:item.colour}),h('p',{text:'HALONAP Sleep Eye Mask'})),item.is_active===false?badge('cancelled','Hidden'):badge('approved','Available')));
+  card.append(h('div',{class:'product-head'},h('span',{class:'swatch',style:'background:'+(SWATCH[item.colour]||'#ddd')}),h('div',{style:'flex:1;min-width:0'},h('h3',{text:item.colour}),h('p',{text:'HALONAP Sleep Eye Mask'})),item.is_active!==true?badge('cancelled','Hidden'):badge('approved','Available')));
   card.append(h('div',null,h('div',{class:'stock-big',text:item.stock_quantity===null?'—':String(item.stock_quantity)}),h('div',{class:'kpi-sub',text:(item.stock_quantity===null?'Stock not configured':'in stock')+' · '+(item.updated_at?'updated '+ukDate(item.updated_at):'not yet updated')})));
   if(isLow)card.append(notice('Low stock: '+item.stock_quantity+' left (alert below '+low+').'));
   const stock=h('input',{type:'number',min:'0',step:'1',placeholder:'Stock not configured','aria-label':item.colour+' stock quantity'});stock.value=item.stock_quantity===null?'':String(item.stock_quantity);
-  const status=h('select',{'aria-label':item.colour+' availability'},h('option',{value:'true',text:'Available'}),h('option',{value:'false',text:'Hidden / unavailable'}));status.value=String(item.is_active);
+  const status=h('select',{'aria-label':item.colour+' availability'},h('option',{value:'true',text:'Available'}),h('option',{value:'false',text:'Hidden / unavailable'}));status.value=String(item.is_active===true);
   const save=btn('Save changes',{kind:'primary'}),msg=h('span',{class:'msg',role:'status'});
   card.append(h('div',{class:'form-grid'},h('div',{class:'field'},h('label',{text:'Stock quantity'}),stock),h('div',{class:'field'},h('label',{text:'Availability'}),status)),h('div',{class:'toolbar'},save,msg));
   save.onclick=async()=>{const qty=stock.value.trim()===''?null:Number(stock.value);if(qty!==null&&(!Number.isSafeInteger(qty)||qty<0)){msg.textContent='Enter a valid whole number';return}save.disabled=true;const {error}=await sb.from('product_inventory').update({stock_quantity:qty,is_active:status.value==='true',updated_at:new Date().toISOString()}).eq('colour',item.colour);msg.textContent=error?'Save failed: '+error.message:'Saved successfully';if(!error)toast(item.colour+' stock saved');save.disabled=false};
@@ -593,7 +593,7 @@ async function settings(root){
  pp.append(h('div',{class:'price-now'},h('strong',{text:money(data.price_pence)}),h('span',{class:'muted',text:'per mask · current price'})));
  const priceIn=field(pp,'New price (£)','number',pounds(data.price_pence),'Saving creates a new price in Stripe for Black, Pink and Grey. New checkouts use it straight away and the website price updates on the next page load. Orders already paid are not affected. Google’s product listing is refreshed within about 6 hours.');
  const priceBtn=btn('Change price',{kind:'gold'}),priceMsg=h('p',{class:'msg',role:'status'});pp.append(h('div',{class:'toolbar'},priceBtn),priceMsg);
- priceBtn.onclick=async()=>{const pence=toPence(priceIn.value);if(!Number.isInteger(pence)||pence<100||pence>100000){priceMsg.textContent='Enter a price between £1.00 and £1,000.00.';return}if(pence===data.price_pence){priceMsg.textContent='That is already the current price.';return}if(!confirm('Change the price from '+money(data.price_pence)+' to '+money(pence)+'? New customers will be charged '+money(pence)+' per mask.'))return;priceBtn.disabled=true;priceMsg.textContent='Updating Stripe…';try{const r=await adminApi('/api/admin-settings',{action:'set_price',price_pence:pence});const t='Price changed to '+money(r.price_pence)+'.'+(r.compare_cleared?' The sale “was” price was cleared because it was not above the new price.':'')+(r.free_delivery_threshold_pence?' Free delivery now starts at '+money(r.free_delivery_threshold_pence)+' (2 masks).':'')+(r.warnings?.length?' Note: '+r.warnings.join(', ')+'.':'');toast(t);render()}catch(err){priceMsg.textContent='Price not changed: '+err.message;priceBtn.disabled=false}};
+ priceBtn.onclick=async()=>{const pence=toPence(priceIn.value);if(!Number.isInteger(pence)||pence<100||pence>100000){priceMsg.textContent='Enter a price between £1.00 and £1,000.00.';return}if(pence===data.price_pence){priceMsg.textContent='That is already the current price.';return}if(!confirm('Change the price from '+money(data.price_pence)+' to '+money(pence)+'? New customers will be charged '+money(pence)+' per mask.'))return;priceBtn.disabled=true;priceMsg.textContent='Updating Stripe…';try{const r=await adminApi('/api/admin-settings',{action:'set_price',price_pence:pence});const t='Price changed to '+money(r.price_pence)+'.'+(r.compare_cleared?' The sale “was” price was cleared because it was not above the new price.':'')+(r.free_delivery_threshold_pence?' Free delivery now starts at '+money(r.free_delivery_threshold_pence)+' (2 masks).':'')+(r.warnings?.length?' Note: '+r.warnings.join(', ')+'.':'');settingsCache=null;toast(t);render()}catch(err){priceMsg.textContent='Price not changed: '+err.message;priceBtn.disabled=false}};
 
  alertPreferences(root);
 
@@ -602,7 +602,7 @@ async function settings(root){
  const left=h('div',{class:'view',style:'align-content:start'}),right=h('div',{class:'view',style:'align-content:start'});cols.append(left,right);
 
  const p=panel('Shop settings');left.append(p);const fields={};
- for(const [key,label,type] of [['announcement','Top announcement','text'],['support_email','Customer contact email','email']]){fields[key]=field(p,label,type,data[key]);fields[key].required=true;fields[key].maxLength=key==='announcement'?200:254}
+ for(const [key,label,type] of [['announcement','Top announcement','text'],['support_email','Customer contact email','email']]){fields[key]=field(p,label,type,data[key]);fields[key].required=key==='support_email';fields[key].maxLength=key==='announcement'?200:254}
  p.querySelector('.field').append(h('p',{class:'hint',text:'The current homepage design has no top announcement bar, so this text is saved but not shown on the website.'}));
  const wasIn=field(p,'Sale “was” price (£), leave blank for no sale','number',data.price_compare_at_pence==null?'':pounds(data.price_compare_at_pence),'Shows the old price crossed out next to the current price. Under UK pricing rules a “was” price should be one you really charged for a reasonable time.');
  p.append(notice('Contact email changes the website contact links. It does not change the signup email sender or email delivery service.','info'));
@@ -730,11 +730,13 @@ const Ring={ctx:null,timer:null,
  stop(){clearInterval(this.timer);this.timer=null},
  get blocked(){return this.ctx?.state==='suspended'}};
 document.addEventListener('pointerdown',()=>{if(Ring.ctx?.state==='suspended')Ring.ctx.resume().catch(()=>{})});
-let titleBase=document.title,titleFlash=null;
+let titleFlash=null;
+// The tab title flashes while a customer waits; it always settles back on the current page's title.
+const pageTitle=()=>{const def=PAGES.find(p=>p.id===page);return def?def.label+' · HALONAP Admin':'HALONAP | Admin Studio'};
 function incoming(){
  let bar=$('chatCall');
  const show=user&&chatWaiting.length&&Date.now()>ringMutedUntil&&!(page==='live-chat'&&chatSelected&&chatWaiting.some(c=>c.id===chatSelected));
- if(!show){bar?.remove();Ring.stop();clearInterval(titleFlash);titleFlash=null;return}
+ if(!show){bar?.remove();Ring.stop();if(titleFlash){clearInterval(titleFlash);titleFlash=null;document.title=pageTitle()}return}
  const c=chatWaiting[0];
  if(!bar){bar=h('div',{id:'chatCall',class:'chat-call',role:'alertdialog','aria-label':'Customer waiting for live chat'});document.body.append(bar)}
  bar.replaceChildren(
@@ -743,7 +745,7 @@ function incoming(){
   btn('Answer',{kind:'gold',onclick:()=>answerChat(c.id)}),
   btn('Mute 1 min',{sm:true,onclick:()=>{ringMutedUntil=Date.now()+60000;incoming()}}));
  Ring.start();
- if(!titleFlash)titleFlash=setInterval(()=>{document.title=document.title.startsWith('☎')?titleBase:'☎ Customer waiting · HALONAP'},1000);
+ if(!titleFlash)titleFlash=setInterval(()=>{document.title=document.title.startsWith('☎')?pageTitle():'☎ Customer waiting · HALONAP'},1000);
 }
 async function watchChats(){
  if(!user)return;
@@ -792,7 +794,7 @@ async function liveChat(root){
   head.replaceChildren(h('div',null,h('h3',{text:c.customer_name}),h('p',{class:'muted',text:[c.customer_email,c.topic,c.status==='active'?(seen?'Customer is here':'Customer may have left'):null].filter(Boolean).join(' · ')})),
    h('div',{class:'toolbar'},c.status==='waiting'?btn('Answer',{kind:'gold',onclick:()=>answerChat(c.id)}):null,
     c.status==='active'?btn('End chat',{sm:true,onclick:async()=>{if(!confirm('End this chat?'))return;const {error}=await sb.from('live_chats').update({status:'closed',closed_at:new Date().toISOString(),closed_by:'agent'}).eq('id',c.id);if(error)toast(error.message);else{toast('Chat ended');tick()}}}):null,
-    c.customer_email?linkBtn('Email',`mailto:${c.customer_email}`,'messages'):null));
+    c.customer_email?linkBtn('Email','mailto:'+encodeURIComponent(c.customer_email),'messages'):null));
   form.hidden=c.status!=='active';
  }
  async function tick(){
@@ -800,8 +802,12 @@ async function liveChat(root){
   if(!r.error){chats=r.data||[];chats.sort((a,b)=>({waiting:0,active:1,closed:2}[a.status]-{waiting:0,active:1,closed:2}[b.status]));drawList();
    const fresh=chats.find(c=>c.id===chatSelected);if(fresh&&current&&fresh.id===current.id){current=fresh;drawHead()}}
   if(!current||!msgs)return;
-  const m=await sb.from('live_chat_messages').select('id,sender,body,created_at').eq('chat_id',current.id).gt('id',chatAfter).order('id').limit(200);
-  for(const x of m.data||[]){chatAfter=Math.max(chatAfter,x.id);
+  // Two polls can overlap (timer + send), and the admin can switch chats mid-poll: only draw new
+  // messages, and only into the thread the poll was started for.
+  const box=msgs,chatId=current.id;
+  const m=await sb.from('live_chat_messages').select('id,sender,body,created_at').eq('chat_id',chatId).gt('id',chatAfter).order('id').limit(200);
+  if(msgs!==box||current?.id!==chatId)return;
+  for(const x of m.data||[]){if(x.id<=chatAfter)continue;chatAfter=x.id;
    msgs.append(h('div',{class:'chat-msg chat-'+x.sender},x.sender==='system'?null:h('span',{class:'chat-who',text:x.sender==='agent'?'You':x.sender==='bot'?'Assistant':current.customer_name}),h('p',{text:x.body}),h('time',{text:clock(new Date(x.created_at))})));
    msgs.scrollTop=msgs.scrollHeight}
  }
