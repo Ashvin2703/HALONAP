@@ -1,6 +1,6 @@
 /* HALONAP Christmas 2026, "Velvet, Pine & Gold". Decoration only: no commerce, auth, data or analytics.
-   Hero: a lush pine garland in soft swags with warm lights woven in, burgundy velvet bows,
-         and dried orange slices, gold bells and baubles hanging from it; light snowfall.
+   Hero: warm fairy lights on a fine wire in soft swags, gold, champagne and navy baubles
+         hanging on silk threads, and light snowfall ("Midnight & Gold").
    Page: pine sprigs with berries tucked into the film and comfort cards, a velvet bow on
          the FAQ photo, and a gift ribbon on the product photo in the shop.
    Footer: a gold greeting, twinkling stars and a quiet winter village along the bottom.
@@ -15,7 +15,7 @@
   const small = () => innerWidth <= 750;
   let uid = 0;
   const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.setAttribute('aria-hidden', 'true'); return e; };
-  // Seeded random, so garlands look the same after every resize.
+  // Seeded random, so the pine sprigs look the same on every visit.
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const f1 = n => Math.round(n * 10) / 10;
 
@@ -72,16 +72,8 @@
       <path d="M66 17c8-5 18-5 22 1" stroke="#e98f9a" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>
       <rect x="42" y="25" width="16" height="17" rx="6" fill="#8a2230"/><rect x="45" y="27" width="5" height="12" rx="2.5" fill="#c4505e" opacity=".5"/></svg>`;
   }
-  function orangeSvg() {
-    let seg = '';
-    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; seg += `M30 30L${f1(30 + Math.cos(a) * 21)} ${f1(30 + Math.sin(a) * 21)}`; }
-    return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#c9601b"/><circle cx="30" cy="30" r="25" fill="#f2e3c4"/><circle cx="30" cy="30" r="22.5" fill="#e98a2c" opacity=".92"/><circle cx="30" cy="30" r="22.5" fill="url(#hnxog)" opacity=".5"/><path d="${seg}" stroke="#f6e7c8" stroke-width="1.6"/><circle cx="30" cy="30" r="3" fill="#f6e7c8"/><defs><radialGradient id="hnxog"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#c4581a"/></radialGradient></defs></svg>`;
-  }
-  function bellSvg() {
-    const id = 'hnxg' + (uid++);
-    return `<svg viewBox="0 0 60 66"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#8f6514"/><stop offset=".35" stop-color="#f6d77e"/><stop offset=".7" stop-color="#d9a33a"/><stop offset="1" stop-color="#7d5510"/></linearGradient></defs>
-      <path d="M30 6c-11 0-16 9-16 21 0 9-3 15-9 20h50c-6-5-9-11-9-20C46 15 41 6 30 6z" fill="url(#${id})"/><rect x="3" y="45" width="54" height="6" rx="3" fill="url(#${id})"/><circle cx="30" cy="56" r="6" fill="#b8862a"/><circle cx="30" cy="4" r="3.5" fill="none" stroke="#c9a24a" stroke-width="2"/><path d="M21 16c-2 5-3 11-3 18" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
-  }
+
+
   function baubleSvg(kind) {
     const id = 'hnxb' + (uid++);
     const c = { gold: ['#fff3c9', '#f1bd2c', '#9c6b06'], champagne: ['#ffffff', '#efe3cc', '#a8936c'], midnight: ['#5b6c9c', '#1d2c5a', '#0b1330'] }[kind];
@@ -91,58 +83,60 @@
       <ellipse cx="20" cy="27" rx="6.5" ry="4" fill="#fff" opacity=".45" transform="rotate(-35 20 27)"/></svg>`;
   }
 
-  /* ---------- hero ---------- */
+  /* ---------- hero: "Midnight & Gold" fairy lights and hanging baubles ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const heroBauble = (id, kind) => {
+    const fills = { gold: ['#fff3c9', '#f1bd2c', '#9c6b06'], champagne: ['#ffffff', '#efe3cc', '#a8936c'], midnight: ['#5b6c9c', '#1d2c5a', '#0b1330'] }[kind];
+    const band = kind === 'midnight'
+      ? '<path d="M6 51 Q30 58 54 51" fill="none" stroke="#e3b64a" stroke-width="2.2"/><path d="M8 57 Q30 63 52 57" fill="none" stroke="#e3b64a" stroke-width=".9" opacity=".8"/>'
+      : '<path d="M7 50 Q30 56 53 50" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2"/>';
+    return `<svg viewBox="0 0 60 78"><defs><radialGradient id="${id}" cx="36%" cy="40%" r="70%"><stop offset="0" stop-color="${fills[0]}"/><stop offset=".45" stop-color="${fills[1]}"/><stop offset="1" stop-color="${fills[2]}"/></radialGradient><linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#8a6a28"/><stop offset=".5" stop-color="#f3d98c"/><stop offset="1" stop-color="#8a6a28"/></linearGradient></defs>`
+      + `<path d="M27 2a3 3 0 1 1 6 0" fill="none" stroke="#c9a24a" stroke-width="1.4"/>`
+      + `<rect x="23" y="4" width="14" height="9" rx="1.5" fill="url(#${id}c)"/>`
+      + `<circle cx="30" cy="44" r="29" fill="url(#${id})"/>${band}`
+      + `<ellipse cx="20" cy="32" rx="7" ry="4.5" fill="#fff" opacity=".45" transform="rotate(-35 20 32)"/></svg>`;
+  };
   const hero = document.querySelector('.rest-hero');
   if (hero) {
     if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
     const layer = el('div', 'hnx hnx-layer');
     const canvas = el('canvas', 'hnx-snow');
-    const garland = el('div', 'hnx-garland');
-    layer.append(canvas, garland);
+    layer.append(canvas);
+
+    // Fairy lights on a fine wire.
+    const lights = el('div', 'hnx-lights');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const wire = document.createElementNS(NS, 'path');
+    svg.append(wire); lights.append(svg); layer.append(lights);
+
+    // Baubles: [left %, thread length, size, kind, sway seconds, desktop only]
+    [[5, 70, 40, 'champagne', 6.5, true], [10, 128, 52, 'gold', 7.4, false], [86, 100, 48, 'midnight', 8.1, false], [93, 58, 36, 'gold', 6.9, true]]
+      .forEach(([left, len, size, kind, dur, desktop], i) => {
+        const b = el('div', 'hnx-bauble');
+        b.style.left = `calc(${left}% - ${size / 2}px)`;
+        b.style.setProperty('--l', len + 'px'); b.style.setProperty('--s', size + 'px');
+        b.style.setProperty('--d', dur + 's'); b.style.setProperty('--delay', (-i * 1.7) + 's');
+        if (desktop) b.dataset.desktop = '';
+        b.innerHTML = '<i></i>' + heroBauble('hnxh' + i, kind);
+        layer.append(b);
+      });
     hero.append(layer);
 
-    const drawGarland = () => {
-      const w = hero.clientWidth; if (!w) return;
-      const mobile = small();
-      const swags = mobile ? 2 : 4, step = w / swags, y0 = mobile ? 30 : 34, sag = mobile ? 26 : 42, len = mobile ? 11 : 15;
-      const rand = rng(2026);
-      const pts = [];
-      const curve = (s, t) => ({ x: s * step + t * step, y: y0 + 4 * sag * t * (1 - t), a: Math.atan2(4 * sag * (1 - 2 * t), step) });
-      for (let s = 0; s < swags; s++) for (let t = 0; t <= 1; t += 3.2 / step) pts.push(curve(s, t));
-      let svg = `<svg class="hnx-garland-svg" width="${w}" height="${y0 + sag + 40}" viewBox="0 0 ${w} ${y0 + sag + 40}">${needles(pts, len, rand)}`;
-      for (let i = 0; i < pts.length; i += mobile ? 22 : 26) svg += berries(pts[i].x, pts[i].y + 3, mobile ? 2.2 : 2.8, rand, 3);
-      svg += '</svg>';
-      garland.innerHTML = svg;
-
-      // Warm lights woven through the pine.
-      const perSwag = mobile ? 7 : 10;
-      for (let s = 0; s < swags; s++) for (let k = 0; k < perSwag; k++) {
-        const p = curve(s, (k + .5) / perSwag);
-        const b = el('span', 'hnx-bulb');
-        b.style.left = f1(p.x + (rand() - .5) * 6) + 'px'; b.style.top = f1(p.y + (rand() - .5) * len * .7) + 'px';
-        b.style.animationDelay = f1(-rand() * 4) + 's';
-        garland.append(b);
-      }
-      // Velvet bows where the swags meet.
-      for (let s = 0; s <= swags; s++) {
-        const b = el('span', 'hnx-bow');
-        b.style.left = (s * step) + 'px'; b.style.top = (y0 - (mobile ? 8 : 12)) + 'px';
-        if (s === 0) b.dataset.edge = 'left'; if (s === swags) b.dataset.edge = 'right';
-        b.innerHTML = bowSvg();
-        garland.append(b);
-      }
-      // Ornaments hanging from the lowest point of each swag.
-      const hang = mobile ? [['orange', 34], ['bell', 22]] : [['orange', 40], ['bauble-gold', 66], ['bell', 28], ['bauble-midnight', 54]];
-      for (let s = 0; s < swags; s++) {
-        const [kind, length] = hang[s % hang.length];
-        const p = curve(s, .5);
-        const o = el('span', 'hnx-hang hnx-hang--' + kind.split('-')[0]);
-        o.style.left = p.x + 'px'; o.style.top = (p.y + 4) + 'px';
-        o.style.setProperty('--l', length + 'px');
-        o.style.setProperty('--d', (6.5 + s * .8) + 's');
-        o.style.setProperty('--delay', (-s * 1.9) + 's');
-        o.innerHTML = '<i></i>' + (kind === 'orange' ? orangeSvg() : kind === 'bell' ? bellSvg() : baubleSvg(kind.split('-')[1]));
-        garland.append(o);
+    const drawLights = () => {
+      const w = lights.clientWidth, h = lights.clientHeight;
+      if (!w || !h) return;
+      const swags = w > 750 ? 4 : 2, sag = h * .62, step = w / swags;
+      let d = '';
+      for (let s = 0; s < swags; s++) { const x0 = s * step; d += `M${x0} 2 Q${x0 + step / 2} ${2 + sag * 2} ${x0 + step} 2 `; }
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      wire.setAttribute('d', d);
+      lights.querySelectorAll('.hnx-bulb').forEach(n => n.remove());
+      const perSwag = w > 750 ? 9 : 6;
+      for (let s = 0; s < swags; s++) for (let k = 1; k < perSwag; k++) {
+        const t = k / perSwag, bulb = el('span', 'hnx-bulb');
+        bulb.style.left = (s * step + t * step) + 'px'; bulb.style.top = (2 + 4 * (1 - t) * t * sag) + 'px';
+        lights.append(bulb);
       }
     };
 
@@ -176,7 +170,7 @@
       if (!should && running) { running = false; cancelAnimationFrame(raf); }
     };
     let lastW = 0;
-    const onResize = () => { size(); if (hero.clientWidth !== lastW) { lastW = hero.clientWidth; drawGarland(); } };
+    const onResize = () => { size(); if (hero.clientWidth !== lastW) { lastW = hero.clientWidth; drawLights(); } };
     onResize();
     new ResizeObserver(onResize).observe(hero);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(hero);

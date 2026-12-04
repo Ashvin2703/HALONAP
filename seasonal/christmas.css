@@ -3,18 +3,24 @@
 .hnx,.hnx *{pointer-events:none!important;user-select:none;-webkit-user-select:none}
 .hnx-layer{position:absolute;inset:0;z-index:3;overflow:hidden}
 
-/* Hero garland */
-.hnx-garland{position:absolute;left:0;right:0;top:0;height:100%}
-.hnx-garland-svg{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .hnx-bulb{position:absolute;width:6px;height:9px;margin:-4px 0 0 -3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 38%,#fffaf0 0 18%,#ffd98a 45%,#e3a819 100%);box-shadow:0 0 6px 2px rgba(255,205,110,.6),0 0 18px 5px rgba(255,190,80,.22);animation:hnx-twinkle 3.8s ease-in-out infinite}
 .hnx-bow{position:absolute;width:64px;margin-left:-32px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .hnx-bow svg{display:block;width:100%;height:auto}
-.hnx-bow[data-edge=left]{margin-left:-14px}.hnx-bow[data-edge=right]{margin-left:-50px}
-.hnx-hang{position:absolute;width:var(--s,34px);margin-left:calc(var(--s,34px)/-2);transform-origin:50% 0;animation:hnx-sway var(--d,7s) ease-in-out infinite;animation-delay:var(--delay,0s)}
-.hnx-hang i{display:block;width:2px;height:var(--l,40px);margin:0 auto -2px;background:#7c1d2a;border-radius:1px}
-.hnx-hang svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
-.hnx-hang--orange{--s:40px}.hnx-hang--bell{--s:34px}.hnx-hang--bauble{--s:40px}
 .hnx-snow{position:absolute;inset:0;width:100%;height:100%}
+
+/* Hero: "Midnight & Gold" fairy lights on a fine wire, and hanging baubles */
+.hnx-lights{position:absolute;left:0;right:0;top:30px;height:70px}
+.hnx-lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hnx-lights path{fill:none;stroke:#1d1b17;stroke-opacity:.55;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.hnx-lights .hnx-bulb{width:7px;height:10px;margin:-1px 0 0 -3.5px}
+.hnx-lights .hnx-bulb::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3.5px;border-radius:1px;background:#6f6656}
+.hnx-lights .hnx-bulb:nth-child(3n){animation-delay:-1.2s;animation-duration:4.2s}
+.hnx-lights .hnx-bulb:nth-child(3n+1){animation-delay:-2.4s}
+.hnx-lights .hnx-bulb:nth-child(4n){animation-duration:5s}
+.hnx-bauble{position:absolute;top:34px;width:var(--s,46px);transform-origin:50% 0;animation:hnx-sway var(--d,7s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+.hnx-bauble i{display:block;width:1px;height:var(--l,90px);margin:0 auto;background:linear-gradient(#e9d39a00,#e9d39acc 30%,#e9d39a)}
+.hnx-bauble svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+@media(max-width:750px){.hnx-lights{top:26px;height:46px}.hnx-lights .hnx-bulb{width:6px;height:8px;margin-left:-3px}.hnx-bauble{top:28px}.hnx-bauble[data-desktop]{display:none}}
 
 /* Page accents */
 .hnx-sprig{position:absolute;z-index:4;width:240px;height:240px}
@@ -49,9 +55,6 @@
 @keyframes hnx-window{0%,100%{opacity:1}50%{opacity:.75}}
 
 @media(max-width:750px){
- .hnx-bow{width:46px;margin-left:-23px}
- .hnx-bow[data-edge=left]{margin-left:-10px}.hnx-bow[data-edge=right]{margin-left:-36px}
- .hnx-hang--orange,.hnx-hang--bauble{--s:32px}.hnx-hang--bell{--s:28px}
  .hnx-sprig{width:130px;height:130px}
  .hnx-bow--photo{width:66px;margin-left:-33px;top:-24px}
  .hnx-gift{width:120px;height:120px}.hnx-gift-band{width:200px;height:22px;top:30px;left:-6px}.hnx-bow--gift{left:92px;top:0;width:58px;margin-left:-29px}

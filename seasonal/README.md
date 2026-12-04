@@ -6,9 +6,9 @@ Decoration only. It changes no copy, prices, checkout, sign-in, data or analytic
 It also switches itself off after 6 January 2027 (see the date check at the top of `christmas.js`).
 
 ## What it shows
-- **Hero:** a lush pine garland in soft swags (4 on desktop, 2 on phones) with warm lights
-  woven in, burgundy velvet bows where the swags meet, and a dried orange slice, gold bell
-  and baubles hanging from it and swaying gently. Light snowfall.
+- **Hero ("Midnight & Gold"):** warm fairy lights on a fine wire in soft swags (4 on
+  desktop, 2 on phones), gold, champagne and midnight-navy baubles hanging on silk threads
+  and swaying gently (4 on desktop, 2 on phones), and light snowfall.
 - **Film and comfort cards:** a pine sprig with red berries and a gold bauble tucked into
   one top corner of each.
 - **FAQ photo:** a velvet bow on top, like a wrapped present.
