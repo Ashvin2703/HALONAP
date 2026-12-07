@@ -1,7 +1,7 @@
 import {pushSettings,manageDevices} from '../lib/order-push.js';
 import nodemailer from 'nodemailer';
 import {requireAdmin,database,stripe} from '../lib/commerce.js';
-import {dispatchEmail} from '../lib/customer-emails.js';
+import {dispatchEmail,customerMessageEmail,mailer} from '../lib/customer-emails.js';
 import {registerTracking} from '../lib/tracking.js';
 
 
@@ -16,6 +16,26 @@ export async function checkoutStats(now=Date.now()){
  return {last_24h:sum(sessions.filter(s=>s.created>=dayAgo)),last_7d:sum(sessions),truncated:sessions.length>=500};
 }
 
+// Admin Studio "Email customer": a one-off message to the order's customer, sent from the shop's mailbox
+// (Neo SMTP, hello@halonap.com) and recorded on the order timeline.
+async function emailCustomer({order_id,subject,message},res){
+ if(!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
+ const s=typeof subject==='string'?subject.trim():'',m=typeof message==='string'?message.trim():'';
+ if(!s||s.length>150||/[\r\n]/.test(s))return res.status(400).json({error:'Enter a subject of up to 150 characters.'});
+ if(!m||m.length>5000)return res.status(400).json({error:'Enter a message of up to 5,000 characters.'});
+ const rows=await database('customer_orders?select=id,order_ref,order_number,customer_name,customer_email&id=eq.'+encodeURIComponent(order_id));
+ if(rows.length!==1)return res.status(404).json({error:'Order not found'});
+ const order=rows[0];
+ if(!order.customer_email)return res.status(409).json({error:'Order has no customer email'});
+ const send=mailer();
+ if(!send)return res.status(503).json({error:'Email is not configured'});
+ try{await send({to:order.customer_email,...customerMessageEmail(order,s,m)})}
+ catch(err){console.error('Customer email failed',err?.code||err?.message);return res.status(502).json({error:'The email could not be sent. Try again.'})}
+ // The email has gone; a timeline write failure must not make the admin send it twice.
+ await database('order_activity',{method:'POST',body:JSON.stringify({order_id:order.id,kind:'Email',detail:('Sent to '+order.customer_email+': '+s).slice(0,4000)})}).catch(err=>console.error('Timeline write failed',err?.message));
+ return res.status(200).json({sent:true,to:order.customer_email});
+}
+
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).end();}
@@ -25,6 +45,7 @@ export default async function handler(req,res){
   if(['push_devices','push_disconnect'].includes(action))return res.status(200).json(await manageDevices(action,req.body,user));
   if(['push_key','push_enable'].includes(action))return res.status(200).json(await pushSettings(action,req.body.subscription,user));
   if(action==='checkout_stats')return res.status(200).json(await checkoutStats());
+  if(action==='email_customer')return await emailCustomer(req.body||{},res);
   if(action!=='notify_dispatch'||!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
   const rows=await database('customer_orders?select=id,order_ref,order_number,items,customer_name,customer_email,tracking_number,carrier,tracking_registered_number,fulfillment_status,dispatch_email_sent_at&id=eq.'+encodeURIComponent(order_id));
   if(rows.length!==1)return res.status(404).json({error:'Order not found'});

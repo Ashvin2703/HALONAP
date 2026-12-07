@@ -351,6 +351,23 @@ function details(o,flash,opener,scan){
   resend.style.marginTop='12px';mails.append(resend);
   resend.onclick=async()=>{if(o.dispatch_email_sent_at&&!confirm('Send the dispatch email to '+o.customer_email+' again?'))return;resend.disabled=true;msg.textContent='Sending dispatch email…';try{const result=await adminApi('/api/admin-orders',{action:'notify_dispatch',order_id:o.id,resend:true});const t=result.sent?'Dispatch email sent to '+o.customer_email:'Another admin just sent it. Nothing more was sent.';toast(t);await afterOrderChange(o.id,t)}catch(err){msg.textContent='Dispatch email failed: '+err.message;resend.disabled=false}};
  }
+ if(o.customer_email){
+  // One-off message to this customer, sent from hello@halonap.com and logged on the timeline below.
+  const write=h('div',{style:'margin-top:16px'});
+  const subject=field(write,'Subject','text','');subject.maxLength=150;
+  const text=field(write,'Message','textarea','','Write the whole email, including your sign-off. Leave a blank line between paragraphs.');text.maxLength=5000;text.rows=8;
+  const status=h('p',{class:'hint'});
+  const send=btn('Email customer',{sm:true});
+  send.onclick=async()=>{
+   if(!subject.value.trim()||!text.value.trim()){status.textContent='Add a subject and a message first.';return}
+   if(!confirm('Send this email to '+o.customer_email+' from hello@halonap.com?'))return;
+   send.disabled=true;status.textContent='Sending…';
+   try{const r=await adminApi('/api/admin-orders',{action:'email_customer',order_id:o.id,subject:subject.value,message:text.value});subject.value='';text.value='';status.textContent='Sent to '+r.to+'.';toast('Email sent to '+r.to)}
+   catch(err){status.textContent='Not sent: '+err.message}
+   finally{send.disabled=false}
+  };
+  write.append(send,status);mails.append(write);
+ }
  body.append(mails);
  const extra=h('div',{class:'drawer-extra'});body.append(extra);
  loadPanel(extra,ops.timeline(extra,o));loadPanel(extra,ops.returnCase(extra,o));
