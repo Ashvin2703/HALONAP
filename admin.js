@@ -364,11 +364,15 @@ function details(o,flash,opener,scan){
   const frame=h('iframe',{title:'Email preview',style:'display:none;width:100%;height:760px;border:1px solid #ebe9e3;border-radius:12px;margin-top:12px;background:#f3f2ee'});
   const look=btn('Preview',{sm:true});
   look.onclick=async()=>{if(!ready())return;look.disabled=true;status.textContent='Building preview…';try{const r=await adminApi('/api/admin-orders',payload({preview:true}));frame.srcdoc=r.html;frame.style.display='block';status.textContent='Preview of the email to '+r.to+'. Nothing has been sent.'}catch(err){status.textContent='Preview failed: '+err.message}finally{look.disabled=false}};
-  const send=btn('Email customer',{sm:true});
+  const send=btn('Email customer',{sm:true}),sendLabel=send.querySelector('.lbl');
+  // Two clicks instead of a confirm() dialog: the first arms the button, the second sends. It disarms
+  // after 10 seconds or when anything in the email changes.
+  let armed=0;const disarm=()=>{armed=0;sendLabel.textContent='Email customer'};
+  for(const input of [subject,text,code,photo])input.addEventListener('input',disarm),input.addEventListener('change',disarm);
   send.onclick=async()=>{
    if(!ready())return;
-   if(!confirm('Send this email to '+o.customer_email+' from hello@halonap.com?'))return;
-   send.disabled=true;status.textContent='Sending…';
+   if(!armed||Date.now()-armed>10000){armed=Date.now();sendLabel.textContent='Click again to send to '+o.customer_email;status.textContent='Sends from hello@halonap.com. Click the button again within 10 seconds to send.';return}
+   disarm();send.disabled=true;status.textContent='Sending…';
    try{const r=await adminApi('/api/admin-orders',payload());subject.value='';text.value='';code.value='';photo.checked=false;frame.style.display='none';status.textContent='Sent to '+r.to+'.';toast('Email sent to '+r.to)}
    catch(err){status.textContent='Not sent: '+err.message}
    finally{send.disabled=false}
