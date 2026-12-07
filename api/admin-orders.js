@@ -18,21 +18,26 @@ export async function checkoutStats(now=Date.now()){
 
 // Admin Studio "Email customer": a one-off message to the order's customer, sent from the shop's mailbox
 // (Neo SMTP, hello@halonap.com) and recorded on the order timeline.
-async function emailCustomer({order_id,subject,message},res){
+async function emailCustomer({order_id,subject,message,code,photo,preview},res){
  if(!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
  const s=typeof subject==='string'?subject.trim():'',m=typeof message==='string'?message.trim():'';
  if(!s||s.length>150||/[\r\n]/.test(s))return res.status(400).json({error:'Enter a subject of up to 150 characters.'});
  if(!m||m.length>5000)return res.status(400).json({error:'Enter a message of up to 5,000 characters.'});
+ const promo=typeof code==='string'?code.trim():'';
+ if(promo&&!/^[A-Za-z0-9_-]{3,40}$/.test(promo))return res.status(400).json({error:'A discount code can only use letters, numbers, - and _.'});
+ const options={code:promo,photo:photo===true};
  const rows=await database('customer_orders?select=id,order_ref,order_number,customer_name,customer_email&id=eq.'+encodeURIComponent(order_id));
  if(rows.length!==1)return res.status(404).json({error:'Order not found'});
  const order=rows[0];
  if(!order.customer_email)return res.status(409).json({error:'Order has no customer email'});
+ // Preview shows the finished email in Admin Studio without sending anything.
+ if(preview===true)return res.status(200).json({preview:true,to:order.customer_email,...customerMessageEmail(order,s,m,options)});
  const send=mailer();
  if(!send)return res.status(503).json({error:'Email is not configured'});
- try{await send({to:order.customer_email,...customerMessageEmail(order,s,m)})}
+ try{await send({to:order.customer_email,...customerMessageEmail(order,s,m,options)})}
  catch(err){console.error('Customer email failed',err?.code||err?.message);return res.status(502).json({error:'The email could not be sent. Try again.'})}
  // The email has gone; a timeline write failure must not make the admin send it twice.
- await database('order_activity',{method:'POST',body:JSON.stringify({order_id:order.id,kind:'Email',detail:('Sent to '+order.customer_email+': '+s).slice(0,4000)})}).catch(err=>console.error('Timeline write failed',err?.message));
+ await database('order_activity',{method:'POST',body:JSON.stringify({order_id:order.id,kind:'Email',detail:('Sent to '+order.customer_email+': '+s+(promo?' (code '+promo+')':'')).slice(0,4000)})}).catch(err=>console.error('Timeline write failed',err?.message));
  return res.status(200).json({sent:true,to:order.customer_email});
 }
 

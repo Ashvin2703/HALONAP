@@ -356,17 +356,25 @@ function details(o,flash,opener,scan){
   const write=h('div',{style:'margin-top:16px'});
   const subject=field(write,'Subject','text','');subject.maxLength=150;
   const text=field(write,'Message','textarea','','Write the whole email, including your sign-off. Leave a blank line between paragraphs.');text.maxLength=5000;text.rows=8;
+  const code=field(write,'Discount code (optional)','text','','Shown in a gold box. Put the code on its own line in the message to place it there; otherwise it goes just before your sign-off. Create the code in Stripe first.');code.maxLength=40;
+  const photo=field(write,'Add the mask photo and a Shop button','checkbox',false);
   const status=h('p',{class:'hint'});
+  const payload=extra=>({action:'email_customer',order_id:o.id,subject:subject.value,message:text.value,code:code.value,photo:photo.checked,...extra});
+  const ready=()=>{if(subject.value.trim()&&text.value.trim())return true;status.textContent='Add a subject and a message first.';return false};
+  const frame=h('iframe',{title:'Email preview',style:'display:none;width:100%;height:760px;border:1px solid #ebe9e3;border-radius:12px;margin-top:12px;background:#f3f2ee'});
+  const look=btn('Preview',{sm:true});
+  look.onclick=async()=>{if(!ready())return;look.disabled=true;status.textContent='Building preview…';try{const r=await adminApi('/api/admin-orders',payload({preview:true}));frame.srcdoc=r.html;frame.style.display='block';status.textContent='Preview of the email to '+r.to+'. Nothing has been sent.'}catch(err){status.textContent='Preview failed: '+err.message}finally{look.disabled=false}};
   const send=btn('Email customer',{sm:true});
   send.onclick=async()=>{
-   if(!subject.value.trim()||!text.value.trim()){status.textContent='Add a subject and a message first.';return}
+   if(!ready())return;
    if(!confirm('Send this email to '+o.customer_email+' from hello@halonap.com?'))return;
    send.disabled=true;status.textContent='Sending…';
-   try{const r=await adminApi('/api/admin-orders',{action:'email_customer',order_id:o.id,subject:subject.value,message:text.value});subject.value='';text.value='';status.textContent='Sent to '+r.to+'.';toast('Email sent to '+r.to)}
+   try{const r=await adminApi('/api/admin-orders',payload());subject.value='';text.value='';code.value='';photo.checked=false;frame.style.display='none';status.textContent='Sent to '+r.to+'.';toast('Email sent to '+r.to)}
    catch(err){status.textContent='Not sent: '+err.message}
    finally{send.disabled=false}
   };
-  write.append(send,status);mails.append(write);
+  const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},look,send);
+  write.append(row,status,frame);mails.append(write);
  }
  body.append(mails);
  const extra=h('div',{class:'drawer-extra'});body.append(extra);

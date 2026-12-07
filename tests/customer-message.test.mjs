@@ -46,3 +46,29 @@ test('customer message escapes the text, keeps paragraphs and links web addresse
  assert.ok(!m.html.includes('The HALONAP team'));
  assert.match(m.text,/^Hi <b>Sam<\/b>,\n\nShop at https:\/\/halonap\.com\/#shop\.\nThanks\n\nhttps:\/\/halonap\.com$/);
 });
+
+test('customer message can add the mask photo, a code box where the code line sits and a Shop button',()=>{
+ const m=customerMessageEmail(order,'Back in stock','Hi Sam,\n\nHere is 15% off.\n\nSAM15\n\nAny questions? Just reply.\n\nBest wishes,\nAshvin',{code:'SAM15',photo:true});
+ const at=s=>m.html.indexOf(s,m.html.indexOf('<h1'));
+ assert.ok(at('og-halonap-sleep-mask.jpg')>0&&at('og-halonap-sleep-mask.jpg')<at('Here is 15% off.'));
+ assert.ok(at('Your code')>at('Here is 15% off.')&&at('Your code')<at('Any questions?'));
+ assert.ok(at('Shop HALONAP')>at('Your code')&&at('Shop HALONAP')<at('Any questions?'));
+ assert.equal((m.html.match(/>SAM15</g)||[]).length,1);
+ assert.match(m.text,/Here is 15% off\.\n\nYour code: SAM15 .*\nShop HALONAP: https:\/\/halonap\.com\/#shop\n\nAny questions\?/);
+});
+
+test('without its own line the code box goes just before the sign-off, and no photo means no Shop button',()=>{
+ const m=customerMessageEmail(order,'Thanks','Hi Sam,\n\nThanks for your order.\n\nBest wishes,\nAshvin',{code:'SAM15'});
+ assert.ok(m.html.indexOf('Your code')>m.html.indexOf('Thanks for your order.')&&m.html.indexOf('Your code')<m.html.indexOf('Best wishes'));
+ assert.ok(!m.html.includes('Shop HALONAP')&&!m.html.includes('<img'));
+});
+
+test('customer email preview returns the email without sending, and rejects a bad code',async()=>{
+ delete process.env.SMTP_HOST;
+ let posted=false;
+ global.fetch=admin((url,opt)=>{if(opt.method==='POST')posted=true;return reply([order])});
+ assert.equal((await call({subject:'Hi',message:'Hello',code:'BAD CODE!'})).code,400);
+ const r=await call({subject:'Back in stock',message:'Hi Sam,\n\nBest wishes',code:'SAM15',photo:true,preview:true});
+ assert.equal(r.code,200);assert.equal(r.body.preview,true);assert.equal(r.body.to,order.customer_email);
+ assert.ok(r.body.html.includes('SAM15')&&r.body.html.includes('Shop HALONAP'));assert.equal(posted,false);
+});
