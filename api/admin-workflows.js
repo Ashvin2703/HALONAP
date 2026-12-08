@@ -6,13 +6,49 @@ import {mailer} from '../lib/customer-emails.js';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 function invalid(message){throw Object.assign(new Error(message),{status:400})}
 
-async function syncInbox(before){
+function mailbox(){
  const {IMAP_HOST,IMAP_USER,IMAP_PASSWORD,SMTP_HOST,SMTP_USER,SMTP_PASSWORD}=process.env;
  const neo=/^smtp\d*\.neo\.space$/i.test(SMTP_HOST||'');
  const user=IMAP_USER||(neo?SMTP_USER:null);
  const pass=IMAP_PASSWORD||(neo?SMTP_PASSWORD:null);
  if(user?.toLowerCase()!=='hello@halonap.com'||!pass||(!IMAP_HOST&&!neo))throw Error('Configure IMAP access for hello@halonap.com in the deployment settings.');
- const client=new ImapFlow({host:IMAP_HOST||'imap0001.neo.space',port:993,secure:true,auth:{user,pass},logger:false,connectionTimeout:8000,socketTimeout:15000});
+ return new ImapFlow({host:IMAP_HOST||'imap0001.neo.space',port:993,secure:true,auth:{user,pass},logger:false,connectionTimeout:8000,socketTimeout:15000});
+}
+// A delivery failure notice: its reason, and the halonap.com Message-IDs it quotes from the returned email.
+// Returns null for a delay warning ("Action: delayed"), which is not a bounce yet.
+export function readBounce(raw){
+ // Only a real delivery report counts: a customer's reply also quotes our Message-ID (In-Reply-To).
+ if(!/Content-Type:[ \t]*multipart\/report/i.test(raw)&&!/^From:[^\n]*(mailer-daemon|postmaster)/im.test(raw))return null;
+ raw=raw.replace(/^(In-Reply-To|References):.*(\r?\n[ \t]+.*)*/gim,'');
+ const action=raw.match(/^Action:\s*([a-z]+)/im)?.[1]?.toLowerCase();
+ if(action&&action!=='failed')return null;
+ const ids=[...new Set([...raw.matchAll(/<([A-Za-z0-9._-]{8,80})@halonap\.com>/gi)].map(m=>'<'+m[1]+'@halonap.com>'))];
+ if(!ids.length)return null;
+ const diag=raw.match(/^Diagnostic-Code:[ \t]*(?:smtp;[ \t]*)?(.+(?:\r?\n[ \t]+.+)*)/im)?.[1];
+ const status=raw.match(/^Status:[ \t]*(\d\.\d{1,3}\.\d{1,3})/im)?.[1];
+ return {ids,reason:(diag||(status?'Delivery failed (status '+status+')':'Returned by the receiving mail server')).replace(/\s+/g,' ').trim().slice(0,500)};
+}
+// Looks through the last 14 days of the hello@ inbox for returned-mail notices and marks those emails bounced.
+async function checkBounces(){
+ const client=mailbox();
+ try{
+  await client.connect();
+  await client.mailboxOpen('INBOX',{readOnly:true});
+  const since=new Date(Date.now()-14*864e5);
+  const uids=(await client.search({since,or:[{from:'mailer-daemon'},{from:'postmaster'},{subject:'undeliver'},{subject:'delivery status notification'}]},{uid:true}))||[];
+  let bounced=0;
+  if(uids.length)for await(const m of client.fetch(uids.slice(-50).join(','),{uid:true,source:{start:0,maxLength:200000}},{uid:true})){
+   const found=readBounce(m.source.toString('utf8'));
+   if(!found)continue;
+   const list=found.ids.map(id=>'"'+id+'"').join(',');
+   const rows=await database('sent_emails?message_id=in.('+encodeURIComponent(list)+')&status=eq.sent',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'bounced',error:found.reason,bounced_at:new Date().toISOString()})});
+   bounced+=rows.length;
+  }
+  return {checked:uids.length,bounced};
+ }finally{client.close()}
+}
+async function syncInbox(before){
+ const client=mailbox();
  try{
   await client.connect();
   const box=await client.mailboxOpen('INBOX',{readOnly:true});
@@ -57,6 +93,7 @@ export default async function handler(req,res){
   await requireAdmin(req);
   const body=req.body||{};
   if(body.action==='sync_inbox')return res.json(await syncInbox(body.before));
+  if(body.action==='check_bounces')return res.json(await checkBounces());
   if(body.action==='reply')return res.json(await reply(body));
   if(body.action==='delivery_amounts'){
    if(!Array.isArray(body.ids)||body.ids.length>20||!body.ids.length||!body.ids.every(id=>uuid.test(id)))invalid('Invalid export batch');

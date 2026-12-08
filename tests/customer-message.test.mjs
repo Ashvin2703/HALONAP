@@ -77,7 +77,7 @@ test('a sent email copy keeps the recipient, subject, both bodies and the order,
  const {recordSentEmail,sendOnce}=await import('../lib/customer-emails.js');
  let row;global.fetch=async(url,opt={})=>{if(url.includes('/sent_emails')&&opt.method==='POST'){row=JSON.parse(opt.body);return new Response('',{status:201})}return reply([])};
  assert.equal(await recordSentEmail({to:{address:'sam@example.com',name:''},subject:'Re: Hi',html:'<p>x</p>',text:'x'},{kind:'Support reply'}),true);
- assert.deepEqual(row,{kind:'Support reply',to_email:'sam@example.com',subject:'Re: Hi',html:'<p>x</p>',text:'x',order_id:null});
+ assert.deepEqual(row,{kind:'Support reply',to_email:'sam@example.com',subject:'Re: Hi',html:'<p>x</p>',text:'x',order_id:null,status:'sent',error:null,message_id:null,resent_from:null});
  global.fetch=async()=>new Response('',{status:500});
  assert.equal(await recordSentEmail({to:'sam@example.com',subject:'Hi',text:'x'},{kind:'Message',order_id:order.id}),false);
  // sendOnce labels the copy by the email it claims.
@@ -97,4 +97,42 @@ test('a test copy goes only to the typed address, marked [Test], and skips the o
  delete process.env.SMTP_HOST;
  assert.equal((await call({subject:'Hi',message:'Hello',test_to:'me@example.com'})).code,503);
  assert.equal(timeline,false);assert.equal(sent.length,0);
+});
+
+test('a failed send is recorded as failed with the server reason, then still throws',async()=>{
+ const nodemailer=(await import('nodemailer')).default;const real=nodemailer.createTransport;
+ nodemailer.createTransport=()=>({sendMail:async()=>{throw Object.assign(Error('x'),{response:'550 5.1.1 No such user'})}});
+ process.env.SMTP_HOST='smtp.example.com';process.env.SMTP_USER='hello@halonap.com';process.env.SMTP_PASSWORD='x';
+ let row;global.fetch=async(url,opt={})=>{if(url.includes('/sent_emails'))row=JSON.parse(opt.body);return new Response('',{status:201})};
+ const {mailer}=await import('../lib/customer-emails.js');
+ try{await assert.rejects(mailer()({to:'sam@example.com',subject:'Hi',text:'x',log:{kind:'Message',order_id:order.id}}))}
+ finally{nodemailer.createTransport=real;delete process.env.SMTP_HOST}
+ assert.equal(row.status,'failed');assert.equal(row.error,'550 5.1.1 No such user');assert.equal(row.kind,'Message');
+ assert.match(row.message_id,/^<[0-9a-f-]{36}@halonap\.com>$/);
+});
+
+test('resend sends the saved email again to a corrected address and links it to the original',async()=>{
+ const nodemailer=(await import('nodemailer')).default;const real=nodemailer.createTransport;const sent=[];
+ nodemailer.createTransport=()=>({sendMail:async m=>{sent.push(m);return {}}});
+ process.env.SMTP_HOST='smtp.example.com';process.env.SMTP_USER='hello@halonap.com';process.env.SMTP_PASSWORD='x';
+ const saved={id:'22222222-2222-4222-8222-222222222222',kind:'Message',to_email:'sam@exmaple.com',subject:'Back in stock',html:'<p>Hi</p>',text:'Hi',order_id:order.id};
+ const rows=[];global.fetch=admin(async(url,opt={})=>{if(url.includes('/sent_emails?select'))return reply([saved]);if(opt.method==='POST')rows.push([url,JSON.parse(opt.body)]);return new Response('',{status:201})});
+ const r=res();
+ try{
+  await orders({method:'POST',headers:{authorization:'Bearer admin'},body:{action:'resend_email',id:saved.id,to:'nope'}},r);assert.equal(r.code,400);
+  const ok=res();await orders({method:'POST',headers:{authorization:'Bearer admin'},body:{action:'resend_email',id:saved.id,to:'sam@example.com'}},ok);
+  assert.equal(ok.code,200);assert.equal(ok.body.to,'sam@example.com');
+ }finally{nodemailer.createTransport=real;delete process.env.SMTP_HOST}
+ assert.equal(sent.length,1);assert.equal(sent[0].to,'sam@example.com');assert.equal(sent[0].html,'<p>Hi</p>');assert.equal(sent[0].subject,'Back in stock');
+ const copy=rows.find(([u])=>u.includes('/sent_emails'))[1];assert.equal(copy.resent_from,saved.id);assert.equal(copy.kind,'Message');
+ assert.ok(rows.some(([u,b])=>u.includes('order_activity')&&b.detail.startsWith('Resent to sam@example.com')));
+});
+
+test('a bounce notice is read only from a real delivery report, never from a customer reply',async()=>{
+ const {readBounce}=await import('../api/admin-workflows.js');
+ const id='<0b7d1f6e-1111-4111-8111-111111111111@halonap.com>';
+ const report='From: Mail Delivery System <MAILER-DAEMON@neo.space>\nContent-Type: multipart/report; report-type=delivery-status\n\nAction: failed\nStatus: 5.1.1\nDiagnostic-Code: smtp; 550 5.1.1 user unknown\n  in this domain\n\nMessage-ID: '+id+'\n';
+ assert.deepEqual(readBounce(report),{ids:[id],reason:'550 5.1.1 user unknown in this domain'});
+ assert.equal(readBounce(report.replace('Action: failed','Action: delayed')),null);
+ assert.equal(readBounce('From: Sam <sam@example.com>\nSubject: parcel undelivered\nIn-Reply-To: '+id+'\n'),null);
 });

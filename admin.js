@@ -33,6 +33,7 @@ const ICONS={
  refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
  external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
  alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -58,7 +59,7 @@ const netPaid=o=>Math.max(0,Number(o.total_pence)-Number(o.refunded_pence||0))||
 const orderRef=o=>o.order_ref||o.order_number||String(o.id).slice(0,8);
 const itemsText=o=>(Array.isArray(o.items)?o.items:[]).map(i=>[i.name||i.description||i.colour||i.color||'Sleep mask',i.quantity?'×'+i.quantity:''].join(' ')).join(', ');
 const FULFIL=['pending','processing','dispatched','delivered','cancelled'];
-const TONE={pending:'amber',processing:'blue',dispatched:'violet',delivered:'green',cancelled:'grey',paid:'green',partially_refunded:'amber',refunded:'grey',unpaid:'red',failed:'red',approved:'green',rejected:'red',new:'blue',in_progress:'amber',resolved:'green'};
+const TONE={sent:'green',bounced:'red',pending:'amber',processing:'blue',dispatched:'violet',delivered:'green',cancelled:'grey',paid:'green',partially_refunded:'amber',refunded:'grey',unpaid:'red',failed:'red',approved:'green',rejected:'red',new:'blue',in_progress:'amber',resolved:'green'};
 const badge=(s,label)=>h('span',{class:'badge '+(TONE[s]||'grey'),text:label||pretty(s)});
 
 /* ---------- UI building blocks ---------- */
@@ -544,13 +545,30 @@ const TEMPLATES={
 };
 let messageFilter='all';
 // Sent emails: copies the server keeps of every customer email (lib/customer-emails.js → sent_emails).
-let sentQuery='';
+let sentQuery='',sentFilter='all';
 async function sentEmails(root){
+ const kpis=h('div',{class:'kpis'});root.append(kpis);
  const p=panel(null);root.append(p);
- const bar=h('div',{class:'toolbar',style:'margin-bottom:18px'}),area=h('div'),viewer=h('div',{style:'margin-top:18px'});p.append(bar,area,viewer);
+ const bar=h('div',{class:'toolbar',style:'margin-bottom:12px'}),chipRow=h('div',{style:'margin-bottom:18px'}),area=h('div'),viewer=h('div',{style:'margin-top:18px'});p.append(bar,chipRow,area,viewer);
  let items=[];
  const refOf=id=>{const o=orders.find(x=>x.id===id);return o?orderRef(o):''};
- bar.append(searchBox('Search by email, subject, type or order',sentQuery,v=>{sentQuery=v;show()}),btn('Refresh',{icon:'refresh',onclick:load}));
+ const when=v=>new Date(v).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const isTest=m=>m.kind==='Test';
+ const FILTERS={all:()=>true,failed:m=>m.status==='failed',bounced:m=>m.status==='bounced',tests:isTest};
+ const bounceBtn=btn('Check for bounces',{icon:'refresh',onclick:()=>checkBounces(true)});
+ bar.append(searchBox('Search by email, subject, type or order',sentQuery,v=>{sentQuery=v;show()}),bounceBtn,btn('Refresh',{icon:'refresh',onclick:load}));
+ const statusBadge=m=>badge(m.status||'sent');
+ function summary(){
+  const month=items.filter(m=>Date.now()-new Date(m.created_at)<30*864e5&&!isTest(m));
+  const n=st=>month.filter(m=>m.status===st).length;
+  const pick=f=>()=>{sentFilter=f;show()};
+  kpis.replaceChildren(
+   kpi('Sent · 30 days',String(month.length),'Customer emails, tests not counted',{iconName:'sent',onclick:pick('all')}),
+   kpi('Delivered to mail server',month.length?Math.round(n('sent')/month.length*100)+'%':'—',n('sent')+' of '+month.length,{iconName:'check'}),
+   kpi('Failed',String(n('failed')),n('failed')?'Our server could not send these →':'None',{iconName:'alert',onclick:pick('failed')}),
+   kpi('Bounced',String(n('bounced')),n('bounced')?'Returned by the customer’s mail server →':'None',{iconName:'alert',onclick:pick('bounced')}));
+  for(const k of kpis.querySelectorAll('.kpi')){const v=k.querySelector('.kpi-value');if(/^(Failed|Bounced)/.test(k.textContent)&&v.textContent!=='0')k.classList.add('todo-on')}
+ }
  async function open(m,tr){
   for(const r of area.querySelectorAll('tr.active'))r.classList.remove('active');tr?.classList.add('active');
   viewer.replaceChildren(h('p',{class:'hint',text:'Loading email…'}));
@@ -559,29 +577,63 @@ async function sentEmails(root){
   const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const frame=h('iframe',{title:'Sent email',sandbox:'allow-popups allow-popups-to-escape-sandbox',style:'width:100%;height:820px;border:1px solid #ebe9e3;border-radius:12px;background:#f3f2ee'});
   frame.srcdoc=data.html||'<pre style="font:15px/1.6 -apple-system,Arial,sans-serif;white-space:pre-wrap;padding:24px;margin:0">'+esc(data.text)+'</pre>';
-  viewer.replaceChildren(h('div',{class:'item-meta',style:'margin-bottom:10px'},badge(m.kind),h('span',{text:'To '+m.to_email}),h('span',{text:new Date(m.created_at).toLocaleString('en-GB')})),h('h3',{text:m.subject,style:'margin:0 0 12px'}),frame);
+  // The envelope, as a mail client would show it.
+  const o=orders.find(x=>x.id===m.order_id),orig=m.resent_from&&items.find(x=>x.id===m.resent_from);
+  const row=(label,...value)=>h('div',{style:'display:grid;grid-template-columns:110px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid #f0eee8'},h('span',{class:'muted',text:label}),h('div',null,...value));
+  const env=h('div',{style:'margin-bottom:16px'},
+   row('From',h('span',{text:'HALONAP Customer Care <hello@halonap.com>'})),
+   row('To',h('span',{text:m.to_email})),
+   row('Sent',h('span',{text:when(m.created_at)})),
+   row('Type',badge(m.kind,m.kind),m.resent_from?h('span',{class:'muted',text:'  Resent'+(orig?' · first sent '+ukDate(orig.created_at):'')}):null),
+   row('Status',statusBadge(m),m.error?h('div',{class:'hint',style:'margin-top:6px',text:(m.status==='bounced'?'Bounced '+(m.bounced_at?ukDate(m.bounced_at)+': ':': '):'Error: ')+m.error}):null),
+   o?row('Order',h('a',{href:'#orders',text:orderRef(o)+' · '+(o.customer_name||''),onclick:e=>{e.preventDefault();details(o)}})):null,
+   m.message_id?row('Message-ID',h('code',{style:'font-size:12px;word-break:break-all',text:m.message_id})):null);
+  // Resend the saved email as it was, to the same or a corrected address. Two clicks, like Email customer.
+  const to=h('input',{type:'email',value:m.to_email,'aria-label':'Send to',style:'min-width:260px'});
+  const again=btn(m.status==='sent'?'Resend':'Send again',{sm:true}),againLabel=again.querySelector('.lbl'),st=h('p',{class:'hint'});
+  let armed=0;const disarm=()=>{armed=0;againLabel.textContent=m.status==='sent'?'Resend':'Send again'};to.addEventListener('input',disarm);
+  again.onclick=async()=>{
+   const addr=to.value.trim();if(!addr){to.focus();return}
+   if(!armed||Date.now()-armed>10000){armed=Date.now();againLabel.textContent='Click again to send to '+addr;st.textContent='Sends this exact email again from hello@halonap.com. Click within 10 seconds to confirm.';return}
+   disarm();again.disabled=true;st.textContent='Sending…';
+   try{const r=await adminApi('/api/admin-orders',{action:'resend_email',id:m.id,to:addr});toast('Sent again to '+r.to);await load()}
+   catch(err){st.textContent='Not sent: '+err.message;again.disabled=false}
+  };
+  const tools=h('div',{class:'block',style:'margin:0 0 16px'},h('h3',{text:m.status==='sent'?'Send this email again':'Send this email again (check the address first)'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},to,again),st);
+  viewer.replaceChildren(h('h3',{text:m.subject,style:'margin:0 0 12px'}),env,tools,frame);
   viewer.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function show(){
-  area.replaceChildren();viewer.replaceChildren();
+  summary();area.replaceChildren();viewer.replaceChildren();
   const q=sentQuery.trim().toLowerCase();
-  const shown=items.filter(m=>!q||[m.to_email,m.subject,m.kind,refOf(m.order_id)].some(v=>String(v||'').toLowerCase().includes(q)));
-  if(!shown.length){area.append(empty(items.length?'No sent emails match that search.':'No emails recorded yet. Emails sent from now on will appear here.'));return}
-  const {wrap,body}=table(['Sent','To','Subject','Type','Order']);
+  const matches=items.filter(m=>!q||[m.to_email,m.subject,m.kind,m.status,refOf(m.order_id)].some(v=>String(v||'').toLowerCase().includes(q)));
+  const count=f=>matches.filter(FILTERS[f]).length;
+  chipRow.replaceChildren(chips([['all','All',count('all')],['failed','Failed',count('failed')],['bounced','Bounced',count('bounced')],['tests','Tests',count('tests')]],sentFilter,f=>{sentFilter=f;show()}));
+  const shown=matches.filter(FILTERS[sentFilter]);
+  if(!shown.length){area.append(empty(items.length?'No sent emails match.':'No emails recorded yet. Emails sent from now on will appear here.'));return}
+  const {wrap,body}=table(['Sent','To','Subject','Type','Status','Order']);
   for(const m of shown){
    const tr=h('tr',{class:'clickable'},h('td',null,h('span',{class:'cell-strong',text:shortDate(m.created_at)}),h('span',{class:'sub',text:new Date(m.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})})),
-    h('td',{text:m.to_email}),h('td',{class:'cell-strong',text:m.subject}),h('td',null,badge(m.kind)),h('td',{text:refOf(m.order_id)||'—'}));
+    h('td',{text:m.to_email}),h('td',null,h('span',{class:'cell-strong',text:m.subject}),m.status!=='sent'&&m.error?h('span',{class:'sub',text:m.error.slice(0,90)}):null),
+    h('td',null,badge(m.kind,m.kind),m.resent_from?h('span',{class:'sub',text:'Resent'}):null),h('td',null,statusBadge(m)),h('td',{text:refOf(m.order_id)||'—'}));
    tr.onclick=()=>open(m,tr);body.append(tr);
   }
   area.append(wrap);if(items.length===500)area.append(h('p',{class:'hint',text:'Showing the latest 500 emails.'}));
  }
  async function load(){
   area.replaceChildren(h('p',{class:'hint',text:'Loading sent emails…'}));
-  const {data,error}=await sb.from('sent_emails').select('id,created_at,kind,to_email,subject,order_id').order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await sb.from('sent_emails').select('id,created_at,kind,to_email,subject,order_id,status,error,message_id,bounced_at,resent_from').order('created_at',{ascending:false}).limit(500);
   if(error){area.replaceChildren(notice('Could not load sent emails: '+error.message));return}
   items=data||[];show();
  }
- await load();
+ // Returned-mail notices land in hello@halonap.com; this marks the emails they belong to as bounced.
+ async function checkBounces(loud){
+  bounceBtn.disabled=true;
+  try{const r=await adminApi('/api/admin-workflows',{action:'check_bounces'});if(r.bounced){toast(r.bounced+' bounced email'+(r.bounced>1?'s':'')+' found');await load()}else if(loud)toast('No new bounces in the last 14 days')}
+  catch(err){if(loud)toast('Bounce check failed: '+err.message)}
+  finally{bounceBtn.disabled=false}
+ }
+ await load();checkBounces(false);
 }
 
 async function messages(root){

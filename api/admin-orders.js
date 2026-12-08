@@ -17,6 +17,22 @@ export async function checkoutStats(now=Date.now()){
 
 // Admin Studio "Email customer": a one-off message to the order's customer, sent from the shop's mailbox
 // (Neo SMTP, hello@halonap.com) and recorded on the order timeline.
+// Sends a recorded email again, exactly as it was, to the same or a corrected address (Admin Studio → Sent emails).
+async function resendEmail({id,to},res){
+ if(!/^[-0-9a-f]{36}$/i.test(id||''))return res.status(400).json({error:'Invalid request'});
+ const rows=await database('sent_emails?select=id,kind,to_email,subject,html,text,order_id&id=eq.'+encodeURIComponent(id));
+ if(rows.length!==1)return res.status(404).json({error:'Email not found'});
+ const m=rows[0];
+ const address=typeof to==='string'&&to.trim()?to.trim():m.to_email;
+ if(!/^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",]+$/.test(address)||address.length>254)return res.status(400).json({error:'Enter one email address.'});
+ if(!m.html&&!m.text)return res.status(409).json({error:'This email has no saved content to send.'});
+ const send=mailer();
+ if(!send)return res.status(503).json({error:'Email is not configured'});
+ try{await send({to:address,subject:m.subject,html:m.html||undefined,text:m.text||undefined,log:{kind:m.kind,order_id:m.order_id,resent_from:m.id}})}
+ catch(err){console.error('Resend failed',err?.code||err?.message);return res.status(502).json({error:'The email could not be sent. Try again.'})}
+ if(m.order_id)await database('order_activity',{method:'POST',body:JSON.stringify({order_id:m.order_id,kind:'Email',detail:('Resent to '+address+': '+m.subject).slice(0,4000)})}).catch(err=>console.error('Timeline write failed',err?.message));
+ return res.status(200).json({sent:true,to:address});
+}
 async function emailCustomer({order_id,subject,message,code,photo,preview,test_to},res){
  if(!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
  const s=typeof subject==='string'?subject.trim():'',m=typeof message==='string'?message.trim():'';
@@ -59,6 +75,7 @@ export default async function handler(req,res){
   if(['push_key','push_enable'].includes(action))return res.status(200).json(await pushSettings(action,req.body.subscription,user));
   if(action==='checkout_stats')return res.status(200).json(await checkoutStats());
   if(action==='email_customer')return await emailCustomer(req.body||{},res);
+  if(action==='resend_email')return await resendEmail(req.body||{},res);
   if(action!=='notify_dispatch'||!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
   const rows=await database('customer_orders?select=id,order_ref,order_number,items,customer_name,customer_email,tracking_number,carrier,tracking_registered_number,fulfillment_status,dispatch_email_sent_at&id=eq.'+encodeURIComponent(order_id));
   if(rows.length!==1)return res.status(404).json({error:'Order not found'});
