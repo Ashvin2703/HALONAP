@@ -154,7 +154,7 @@ const PAGES=[
 const AUTO_REFRESH=['overview','customers','analytics'];
 let page=PAGES.some(p=>p.id===location.hash.slice(1))?location.hash.slice(1):'overview';
 function go(id){if(location.hash.slice(1)===id){page=id;render()}else location.hash=id;closeNav()}
-window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(PAGES.some(p=>p.id===id)&&id!==page){page=id;closeDrawer();render();$('content').focus({preventScroll:true});window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(PAGES.some(p=>p.id===id)&&id!==page){page=id;customerOpen='';closeDrawer();render();$('content').focus({preventScroll:true});window.scrollTo(0,0)}});
 function renderNav(){
  const nav=$('nav');nav.replaceChildren();let group='';
  const toPack=orders.filter(needsPacking).length;
@@ -420,19 +420,77 @@ function details(o,flash,opener,scan){
 }
 
 /* ---------- Customers ---------- */
-let customerQuery='';
+let customerQuery='',customerOpen='';
 function customers(root){
  const map=new Map();
  orders.forEach(o=>{if(!o.customer_email)return;const k=o.customer_email.toLowerCase(),v=map.get(k)||{name:o.customer_name||'Customer',email:o.customer_email,orders:0,spent:0,last:o.created_at};v.orders++;if(PAID.includes(o.payment_status))v.spent+=netPaid(o);if(o.created_at>v.last)v.last=o.created_at;map.set(k,v)});
  const all=[...map.values()].sort((a,b)=>b.spent-a.spent);
+ if(customerOpen&&map.has(customerOpen)){customerProfile(root,map.get(customerOpen));return}
  const repeat=all.filter(c=>c.orders>1).length;
  root.append(h('div',{class:'kpis three'},kpi('Customers',String(all.length),'Unique emails in orders',{iconName:'customers'}),kpi('Repeat customers',String(repeat),all.length?Math.round(100*repeat/all.length)+'% ordered more than once':'—',{iconName:'refresh'}),kpi('Avg. spend per customer',all.length?money(Math.round(all.reduce((n,c)=>n+c.spent,0)/all.length)):'—','Paid, after refunds',{iconName:'money'})));
  const p=panel(null,{flush:true});root.append(p);
  const area=h('div');
  p.append(h('div',{class:'toolbar',style:'padding:18px 22px'},searchBox('Search name or email…',customerQuery,v=>{customerQuery=v;update()})),area);
- function update(){area.replaceChildren();const q=customerQuery.toLowerCase();const rows=all.filter(c=>(c.name+' '+c.email).toLowerCase().includes(q));if(!rows.length){area.append(h('div',{style:'padding:0 22px 22px'},empty('No customers found.')));return}const {wrap,body}=table(['Customer','Email',['Orders','num'],['Paid spend','num'],'Last order']);for(const c of rows)body.append(h('tr',null,h('td',null,h('div',{class:'person'},h('span',{class:'avatar',text:initials(c.name)}),h('span',{class:'cell-strong',text:c.name}))),h('td',null,h('a',{href:'mailto:'+encodeURIComponent(c.email),text:c.email})),h('td',{class:'num',text:String(c.orders)}),h('td',{class:'num cell-strong',text:money(c.spent)}),h('td',{text:shortDate(c.last)})));area.append(wrap)}
+ function update(){
+  area.replaceChildren();const q=customerQuery.toLowerCase();const rows=all.filter(c=>(c.name+' '+c.email).toLowerCase().includes(q));
+  if(!rows.length){area.append(h('div',{style:'padding:0 22px 22px'},empty('No customers found.')));return}
+  const {wrap,body}=table(['Customer','Email',['Orders','num'],['Paid spend','num'],'Last order']);
+  for(const c of rows){
+   const tr=h('tr',{class:'clickable',tabIndex:0,'aria-label':'Open '+c.name},h('td',null,h('div',{class:'person'},h('span',{class:'avatar',text:initials(c.name)}),h('span',{class:'cell-strong',text:c.name}))),h('td',{text:c.email}),h('td',{class:'num',text:String(c.orders)}),h('td',{class:'num cell-strong',text:money(c.spent)}),h('td',{text:shortDate(c.last)}));
+   const openIt=()=>{customerOpen=c.email.toLowerCase();render()};tr.onclick=openIt;tr.onkeydown=e=>{if(e.key==='Enter')openIt()};body.append(tr);
+  }
+  area.append(wrap);
+ }
  update();
- root.append(notice('This list contains customers from synced orders, not every registered account.','info'));
+ root.append(notice('This list contains customers from synced orders, not every registered account. Click a customer to see everything about them.','info'));
+}
+
+// One customer, everything in one place: their orders, every email we sent them, what they wrote to us and returns.
+async function customerProfile(root,c){
+ const back=btn('← All customers',{sm:true,onclick:()=>{customerOpen='';render()}});
+ root.append(h('div',{style:'margin-bottom:14px'},back));
+ const mine=orders.filter(o=>(o.customer_email||'').toLowerCase()===c.email.toLowerCase()).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ const first=mine[mine.length-1],latest=mine[0],ad=latest?.shipping_address||{};
+ const paid=mine.filter(o=>PAID.includes(o.payment_status)),refunded=mine.reduce((n,o)=>n+(Number(o.refunded_pence)||0),0);
+ const head=panel(null);root.append(head);
+ const write=btn('Email this customer',{sm:true,kind:'primary',onclick:()=>{if(latest)details(latest)}});
+ const copy=btn('Copy email',{sm:true,onclick:async()=>{try{await navigator.clipboard.writeText(c.email);toast('Email address copied')}catch{toast(c.email)}}});
+ head.append(h('div',{style:'display:flex;gap:16px;align-items:center;flex-wrap:wrap'},
+  h('span',{class:'avatar',style:'width:56px;height:56px;font-size:20px',text:initials(c.name)}),
+  h('div',{style:'flex:1;min-width:220px'},h('h2',{style:'margin:0 0 4px',text:c.name}),
+   h('div',{class:'item-meta'},h('a',{href:'mailto:'+encodeURIComponent(c.email),text:c.email}),[ad.city,ad.postal_code].some(Boolean)?h('span',{text:[ad.city,ad.postal_code].filter(Boolean).join(' ')}):null,first?h('span',{text:'Customer since '+shortDate(first.created_at)}):null)),
+  h('div',{class:'toolbar'},copy,write)));
+ root.append(h('div',{class:'kpis'},
+  kpi('Orders',String(mine.length),mine.length>1?'Repeat customer':'One order',{iconName:'orders'}),
+  kpi('Paid spend',money(paid.reduce((n,o)=>n+netPaid(o),0)),'After refunds',{iconName:'money'}),
+  kpi('Average order',paid.length?money(Math.round(paid.reduce((n,o)=>n+Number(o.total_pence||0),0)/paid.length)):'—','Before refunds',{iconName:'analytics'}),
+  kpi('Refunded',money(refunded),refunded?'Across '+mine.filter(o=>o.refunded_pence>0).length+' order(s)':'Nothing refunded',{iconName:'refresh'})));
+
+ const op=panel('Orders',{flush:true});root.append(op);
+ const {wrap,body}=table(['Order','Products',['Total','num'],'Payment','Fulfilment']);op.append(wrap);
+ for(const o of mine){const tr=h('tr',{class:'clickable'},h('td',null,h('span',{class:'cell-strong',text:orderRef(o)}),h('span',{class:'sub',text:shortDate(o.created_at)})),h('td',{text:itemsText(o)||'—'}),h('td',{class:'num cell-strong',text:money(o.total_pence)}),h('td',null,o.payment_status?badge(o.payment_status):'—'),h('td',null,badge(o.fulfillment_status||'pending')));tr.onclick=()=>details(o,'',tr);body.append(tr)}
+
+ const tp=panel('Activity',{sub:'Orders, emails we sent, messages they sent us and returns, newest first.'});root.append(tp);
+ const list=h('ul',{class:'timeline'},h('li',null,h('span',{class:'dot'}),h('span',{text:'Loading activity…'})));tp.append(list);
+ const like=c.email.replace(/[\\%_]/g,m=>'\\'+m);
+ const ids=mine.map(o=>o.id);
+ const [sent,forms,inbox,rets]=await Promise.all([
+  sb.from('sent_emails').select('id,created_at,kind,subject,status,error').ilike('to_email',like).order('created_at',{ascending:false}).limit(200),
+  sb.from('customer_messages').select('id,created_at,topic,message').ilike('email',like).order('created_at',{ascending:false}).limit(100),
+  sb.from('support_inbox').select('id,created_at,subject').eq('email',c.email.toLowerCase()).order('created_at',{ascending:false}).limit(100),
+  ids.length?sb.from('order_returns').select('order_id,created_at,stage,reason').in('order_id',ids):Promise.resolve({data:[]})
+ ]);
+ const ev=[];
+ for(const o of mine)ev.push({at:o.created_at,tone:'on',text:'Placed '+orderRef(o)+' · '+money(o.total_pence)+(itemsText(o)?' · '+itemsText(o):''),go:()=>details(o)});
+ for(const m of sent.data||[])ev.push({at:m.created_at,tone:m.status==='sent'?'on':'',text:'We emailed: '+m.subject+' ('+m.kind+(m.status!=='sent'?', '+m.status.toUpperCase():'')+')',go:()=>{sentQuery=c.email;sentFilter='all';go('sent')}});
+ for(const m of forms.data||[])ev.push({at:m.created_at,tone:'',text:'Contact form: '+(m.topic||'Enquiry')+' · “'+String(m.message||'').slice(0,90)+(String(m.message||'').length>90?'…':'')+'”',go:()=>go('messages')});
+ for(const m of inbox.data||[])ev.push({at:m.created_at,tone:'',text:'Emailed us: '+(m.subject||'(No subject)'),go:()=>go('messages')});
+ for(const r of rets.data||[])ev.push({at:r.created_at,tone:'',text:'Return requested ('+r.stage+')'+(r.reason?': '+r.reason:''),go:()=>go('returns')});
+ ev.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const failed=[sent,forms,inbox,rets].find(r=>r.error);
+ list.replaceChildren(...ev.map(e=>{const li=h('li',{class:'clickable',style:'cursor:pointer'},h('span',{class:'dot'+(e.tone?' on':'')}),h('span',null,h('span',{text:e.text}),h('span',{class:'sub',text:' · '+ukDate(e.at)})));li.onclick=e.go;return li}));
+ if(failed)tp.append(notice('Some activity could not be loaded: '+failed.error.message));
+ if(!ev.length)list.replaceChildren(h('li',null,h('span',{class:'dot'}),h('span',{text:'No activity yet.'})));
 }
 
 /* ---------- Products & Stock ---------- */
@@ -967,7 +1025,8 @@ $('menuBtn').onclick=()=>document.body.classList.contains('nav-open')?closeNav()
 $('navScrim').onclick=closeNav;
 $('drawerClose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();closeNav()}});
-setInterval(()=>{if(user&&!document.hidden&&AUTO_REFRESH.includes(page)&&!drawerOrderId)reload()},30000);
+// A customer profile is left alone: a refresh would jump the page while someone reads it.
+setInterval(()=>{if(user&&!document.hidden&&AUTO_REFRESH.includes(page)&&!drawerOrderId&&!(page==='customers'&&customerOpen))reload()},30000);
 $('loginForm').onsubmit=async ev=>{ev.preventDefault();$('loginMsg').textContent='Signing in…';const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginMsg').textContent=error?error.message:'';if(!error)await check()};
 $('logout').onclick=async()=>{await sb.auth.signOut();closeNav();await check()};
 check();
