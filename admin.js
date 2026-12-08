@@ -379,8 +379,19 @@ function details(o,flash,opener,scan){
    catch(err){status.textContent='Not sent: '+err.message}
    finally{send.disabled=false}
   };
+  // A test copy to the admin's own inbox, to check how the email looks before the customer gets it.
+  const testTo=h('input',{type:'email',placeholder:'Your email for a test','aria-label':'Your email for a test',value:localStorage.getItem('hn-test-to')||'',style:'max-width:240px'});
+  const test=btn('Send me a test',{sm:true});
+  test.onclick=async()=>{
+   if(!ready())return;if(!testTo.value.trim()){status.textContent='Enter your email for the test.';testTo.focus();return}
+   test.disabled=true;status.textContent='Sending test…';
+   try{const r=await adminApi('/api/admin-orders',payload({test_to:testTo.value.trim()}));localStorage.setItem('hn-test-to',r.to);status.textContent='Test sent to '+r.to+'. The customer got nothing.';toast('Test sent to '+r.to)}
+   catch(err){status.textContent='Test not sent: '+err.message}
+   finally{test.disabled=false}
+  };
   const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},look,send);
-  write.append(row,status,frame);mails.append(write);
+  const testRow=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px'},testTo,test);
+  write.append(row,testRow,status,frame);mails.append(write);
  }
  const allSent=h('a',{href:'#sent',text:'See every email sent for this order →',style:'display:inline-block;margin-top:12px'});allSent.onclick=e=>{e.preventDefault();sentQuery=orderRef(o);go('sent')};mails.append(allSent);
  body.append(mails);

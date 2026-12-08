@@ -17,7 +17,7 @@ export async function checkoutStats(now=Date.now()){
 
 // Admin Studio "Email customer": a one-off message to the order's customer, sent from the shop's mailbox
 // (Neo SMTP, hello@halonap.com) and recorded on the order timeline.
-async function emailCustomer({order_id,subject,message,code,photo,preview},res){
+async function emailCustomer({order_id,subject,message,code,photo,preview,test_to},res){
  if(!/^[-0-9a-f]{36}$/i.test(order_id||''))return res.status(400).json({error:'Invalid request'});
  const s=typeof subject==='string'?subject.trim():'',m=typeof message==='string'?message.trim():'';
  if(!s||s.length>150||/[\r\n]/.test(s))return res.status(400).json({error:'Enter a subject of up to 150 characters.'});
@@ -33,6 +33,15 @@ async function emailCustomer({order_id,subject,message,code,photo,preview},res){
  if(preview===true)return res.status(200).json({preview:true,to:order.customer_email,...customerMessageEmail(order,s,m,options)});
  const send=mailer();
  if(!send)return res.status(503).json({error:'Email is not configured'});
+ // A test copy goes to an address the admin types, never the customer, and stays off the order timeline.
+ if(test_to!==undefined){
+  const to=typeof test_to==='string'?test_to.trim():'';
+  if(!/^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",]+$/.test(to)||to.length>254)return res.status(400).json({error:'Enter one email address for the test.'});
+  const mail=customerMessageEmail(order,s,m,options);
+  try{await send({to,...mail,subject:'[Test] '+mail.subject,log:{kind:'Test',order_id:order.id}})}
+  catch(err){console.error('Test email failed',err?.code||err?.message);return res.status(502).json({error:'The test email could not be sent. Try again.'})}
+  return res.status(200).json({sent:true,test:true,to});
+ }
  try{await send({to:order.customer_email,...customerMessageEmail(order,s,m,options),log:{kind:'Message',order_id:order.id}})}
  catch(err){console.error('Customer email failed',err?.code||err?.message);return res.status(502).json({error:'The email could not be sent. Try again.'})}
  // The email has gone; a timeline write failure must not make the admin send it twice.

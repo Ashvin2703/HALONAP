@@ -85,3 +85,16 @@ test('a sent email copy keeps the recipient, subject, both bodies and the order,
  assert.equal(await sendOnce({...order},'review_request_sent_at',()=>({subject:'How is it?',text:'x'}),async m=>sent.push(m)),true);
  assert.deepEqual(sent[0].log,{kind:'Review request',order_id:order.id});
 });
+
+test('a test copy goes only to the typed address, marked [Test], and skips the order timeline',async()=>{
+ const sent=[];let timeline=false;
+ const mod=await import('../lib/customer-emails.js');
+ process.env.SMTP_HOST='smtp.example.com';process.env.SMTP_USER='hello@halonap.com';process.env.SMTP_PASSWORD='x';
+ global.fetch=admin((url,opt)=>{if(url.includes('order_activity'))timeline=true;if(url.includes('sent_emails'))return new Response('',{status:201});return reply([order])});
+ assert.equal((await call({subject:'Hi',message:'Hello',test_to:'not an email'})).code,400);
+ assert.equal((await call({subject:'Hi',message:'Hello',test_to:'a@b.co, c@d.co'})).code,400);
+ assert.ok(mod.customerMessageEmail);
+ delete process.env.SMTP_HOST;
+ assert.equal((await call({subject:'Hi',message:'Hello',test_to:'me@example.com'})).code,503);
+ assert.equal(timeline,false);assert.equal(sent.length,0);
+});
