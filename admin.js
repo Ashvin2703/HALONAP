@@ -90,7 +90,9 @@ function loadPanel(root,task){task.catch(err=>addNotice(root,err.message))}
 
 /* ---------- data ---------- */
 async function adminApi(path,body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.access_token},body:JSON.stringify(body)});const result=await r.json().catch(()=>({}));if(!r.ok)throw Error(result.error||'Request failed ('+r.status+')');return result}
-let orders=[],user=null,loadError='',lastSync=null,settingsCache=null,counts={messages:0,reviews:0};
+let orders=[],user=null,loadError='',lastSync=null,settingsCache=null,counts={messages:0,reviews:0,returns:0,mailProblems:0};
+// Paid (or part-refunded) and not yet sent: the orders someone has to pack.
+const needsPacking=o=>['paid','partially_refunded'].includes(o.payment_status)&&['pending','processing'].includes(o.fulfillment_status||'pending');
 async function loadSettings(){if(!settingsCache){const r=await sb.from('store_settings').select('*').eq('id',true).maybeSingle();settingsCache=r.data}return settingsCache}
 const threshold=()=>{const p=settingsCache?.free_delivery_threshold_pence??2500;return '£'+(p%100?(p/100).toFixed(2):p/100)};
 
@@ -121,26 +123,29 @@ async function reload(){
 }
 async function loadCounts(){
  try{
-  const [m,r]=await Promise.all([
+  const week=new Date(Date.now()-7*864e5).toISOString();
+  const [m,r,ret,mail]=await Promise.all([
    sb.from('customer_messages').select('id',{count:'exact',head:true}).or('support_status.is.null,support_status.eq.new'),
-   sb.from('product_reviews').select('id',{count:'exact',head:true}).eq('status','pending')
+   sb.from('product_reviews').select('id',{count:'exact',head:true}).eq('status','pending'),
+   sb.from('order_returns').select('order_id',{count:'exact',head:true}).neq('stage','Closed'),
+   sb.from('sent_emails').select('id',{count:'exact',head:true}).in('status',['failed','bounced']).neq('kind','Test').gte('created_at',week)
   ]);
-  counts={...counts,messages:m.count||0,reviews:r.count||0};renderNav();
+  counts={...counts,messages:m.count||0,reviews:r.count||0,returns:ret.count||0,mailProblems:mail.count||0};renderNav();
  }catch(e){/* counts are a convenience only */}
 }
 
 /* ---------- navigation ---------- */
 const PAGES=[
- {id:'overview',label:'Overview',icon:'overview',group:'Store',sub:'Today’s business at a glance.'},
- {id:'orders',label:'Orders',icon:'orders',group:'Store',sub:'Fulfil orders, add tracking and send dispatch emails.'},
- {id:'customers',label:'Customers',icon:'customers',group:'Store',sub:'Everyone who has ordered, and what they spent.'},
- {id:'products',label:'Products & Stock',icon:'products',group:'Store',sub:'Stock levels and availability per colour.'},
- {id:'payments',label:'Payments',icon:'payments',group:'Store',sub:'Stripe receipts, refund status and refunds.'},
- {id:'packing',label:'Packing & Dispatch',icon:'packing',group:'Store',sub:'Paid orders waiting to be packed. Print packing slips in one go.'},
- {id:'returns',label:'Returns',icon:'returns',group:'Store',sub:'Return requests and where each one is up to.'},
+ {id:'overview',label:'Overview',icon:'overview',group:'Home',sub:'Today’s business at a glance.'},
+ {id:'orders',label:'Orders',icon:'orders',group:'Orders',sub:'Fulfil orders, add tracking and send dispatch emails.'},
+ {id:'packing',label:'Packing & Dispatch',icon:'packing',group:'Orders',sub:'Paid orders waiting to be packed. Print packing slips in one go.'},
+ {id:'returns',label:'Returns',icon:'returns',group:'Orders',sub:'Return requests and where each one is up to.'},
+ {id:'payments',label:'Payments',icon:'payments',group:'Orders',sub:'Stripe receipts, refund status and refunds.'},
+ {id:'products',label:'Products & Stock',icon:'products',group:'Products',sub:'Stock levels and availability per colour.'},
+ {id:'customers',label:'Customers',icon:'customers',group:'Customers',sub:'Everyone who has ordered, and what they spent.'},
+ {id:'messages',label:'Customer Messages',icon:'messages',group:'Customers',sub:'Contact form enquiries and replies.'},
  {id:'live-chat',label:'Live Chat',icon:'chat',group:'Customers',sub:'Answer customers who asked to talk to a person.'},
  {id:'reviews',label:'Reviews',icon:'reviews',group:'Customers',sub:'Approve customer reviews before they go live.'},
- {id:'messages',label:'Customer Messages',icon:'messages',group:'Customers',sub:'Contact form enquiries and replies.'},
  {id:'sent',label:'Sent emails',icon:'sent',group:'Customers',sub:'Every email the site has sent to customers, exactly as they received it.'},
  {id:'marketing',label:'Marketing',icon:'marketing',group:'Growth',sub:'Campaign links and the sales they bring in.'},
  {id:'analytics',label:'Analytics',icon:'analytics',group:'Growth',sub:'Orders and paid revenue over time.'},
@@ -152,12 +157,13 @@ function go(id){if(location.hash.slice(1)===id){page=id;render()}else location.h
 window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(PAGES.some(p=>p.id===id)&&id!==page){page=id;closeDrawer();render();$('content').focus({preventScroll:true});window.scrollTo(0,0)}});
 function renderNav(){
  const nav=$('nav');nav.replaceChildren();let group='';
- const pending=orders.filter(o=>(o.fulfillment_status||'pending')==='pending').length;
- const badgeFor={orders:pending,messages:counts.messages,reviews:counts.reviews,'live-chat':counts.chats};
+ const toPack=orders.filter(needsPacking).length;
+ const badgeFor={orders:toPack,packing:toPack,returns:counts.returns,messages:counts.messages,reviews:counts.reviews,'live-chat':counts.chats,sent:counts.mailProblems};
+ const alerts={sent:'emails failed or bounced in the last 7 days'};
  for(const p of PAGES){
   if(p.group!==group){group=p.group;nav.append(h('div',{class:'nav-group',text:group}))}
   const a=h('a',{href:'#'+p.id,class:'nav'+(page===p.id?' active':''),'aria-current':page===p.id?'page':null},icon(p.icon),h('span',{text:p.label}));
-  if(badgeFor[p.id])a.append(h('span',{class:'nav-count',text:String(badgeFor[p.id]),'aria-label':badgeFor[p.id]+' need attention'}));
+  if(badgeFor[p.id])a.append(h('span',{class:'nav-count'+(alerts[p.id]?' alert':''),text:String(badgeFor[p.id]),'aria-label':badgeFor[p.id]+' '+(alerts[p.id]||'need attention')}));
   a.onclick=e=>{e.preventDefault();go(p.id)};nav.append(a);
  }
 }
@@ -189,7 +195,7 @@ function overview(root){
  // Today's to-do: one place for everything waiting on the team. Each box opens the page that clears it.
  const todo=panel('Today’s to-do',{sub:'What needs you now. Click a box to open it.'});const todoGrid=h('div',{class:'kpis todo-grid'});todo.append(todoGrid);root.append(todo);
  const tile=(label,n,doneText,waitText,iconName,target)=>{const k=kpi(label,String(n),n?waitText:doneText,{iconName,onclick:target});if(n)k.classList.add('todo-on');else k.classList.add('todo-done');return k};
- const toPack=orders.filter(o=>['paid','partially_refunded'].includes(o.payment_status)&&['pending','processing'].includes(o.fulfillment_status||'pending')).length;
+ const toPack=orders.filter(needsPacking).length;
  todoGrid.append(tile('Orders to pack',toPack,'All packed ✓','Open packing →','packing',()=>go('packing')));
  (async()=>{const s=await loadSettings();const low=s?.low_stock_threshold??20;if(s?.shop_paused)alerts.append(notice('The shop is paused: customers cannot check out. Turn it back on in Settings.','danger'));
   const [inv,ret]=await Promise.all([sb.from('product_inventory').select('colour,stock_quantity,is_active'),sb.from('order_returns').select('order_id',{count:'exact',head:true}).neq('stage','Closed'),loadCounts()]);
@@ -501,7 +507,8 @@ function payments(root){
   const sync=btn('Sync from Stripe',{sm:true}),refund=btn('Refund remaining',{sm:true,kind:'danger'});
   sync.onclick=()=>paymentAction('sync',o,sync,msg,refundCell,payCell);
   refund.onclick=()=>{if(confirm('Refund the remaining payment for '+orderRef(o)+'? This sends money back to the customer.'))paymentAction('refund',o,refund,msg,refundCell,payCell)};
-  body.append(h('tr',null,h('td',null,h('span',{class:'cell-strong',text:orderRef(o)}),h('span',{class:'sub',text:shortDate(o.created_at)})),h('td',{text:o.customer_name||'Customer'}),h('td',{class:'num cell-strong',text:money(o.total_pence)}),payCell,refundCell,h('td',null,h('div',{class:'toolbar',style:'flex-wrap:nowrap'},sync,refund),msg)));
+  const refundable=['paid','partially_refunded'].includes(o.payment_status)&&(o.refunded_pence||0)<(o.total_pence||0);
+  body.append(h('tr',null,h('td',null,h('span',{class:'cell-strong',text:orderRef(o)}),h('span',{class:'sub',text:shortDate(o.created_at)})),h('td',{text:o.customer_name||'Customer'}),h('td',{class:'num cell-strong',text:money(o.total_pence)}),payCell,refundCell,h('td',null,h('div',{class:'toolbar',style:'flex-wrap:nowrap'},sync,refundable?refund:null),msg)));
  }
 }
 
@@ -738,8 +745,7 @@ async function settings(root){
  const left=h('div',{class:'view',style:'align-content:start'}),right=h('div',{class:'view',style:'align-content:start'});cols.append(left,right);
 
  const p=panel('Shop settings');left.append(p);const fields={};
- for(const [key,label,type] of [['announcement','Top announcement','text'],['support_email','Customer contact email','email']]){fields[key]=field(p,label,type,data[key]);fields[key].required=key==='support_email';fields[key].maxLength=key==='announcement'?200:254}
- p.querySelector('.field').append(h('p',{class:'hint',text:'The current homepage design has no top announcement bar, so this text is saved but not shown on the website.'}));
+ fields.support_email=field(p,'Customer contact email','email',data.support_email);fields.support_email.required=true;fields.support_email.maxLength=254;
  const wasIn=field(p,'Sale “was” price (£), leave blank for no sale','number',data.price_compare_at_pence==null?'':pounds(data.price_compare_at_pence),'Shows the old price crossed out next to the current price. Under UK pricing rules a “was” price should be one you really charged for a reasonable time.');
  p.append(notice('Contact email changes the website contact links. It does not change the signup email sender or email delivery service.','info'));
 
@@ -767,7 +773,7 @@ async function settings(root){
   if(bad){msg.textContent=bad;return}
   if(pausedIn.checked&&!data.shop_paused&&!confirm('Pause the shop? Customers will not be able to check out until you turn this off.'))return;
   save.disabled=true;msg.textContent='Saving…';
-  const patch={announcement:fields.announcement.value.trim(),support_email:fields.support_email.value.trim(),standard_delivery_pence:std,express_delivery_pence:exp,price_compare_at_pence:was,shop_paused:pausedIn.checked,pause_message:pauseMsgIn.value.trim(),low_stock_threshold:low,dispatch_email_enabled:dispIn.checked,dispatch_email_note:noteIn.value.trim(),updated_at:new Date().toISOString()};
+  const patch={support_email:fields.support_email.value.trim(),standard_delivery_pence:std,express_delivery_pence:exp,price_compare_at_pence:was,shop_paused:pausedIn.checked,pause_message:pauseMsgIn.value.trim(),low_stock_threshold:low,dispatch_email_enabled:dispIn.checked,dispatch_email_note:noteIn.value.trim(),updated_at:new Date().toISOString()};
   const {error}=await sb.from('store_settings').update(patch).eq('id',true);
   if(!error){Object.assign(data,patch);settingsCache={...settingsCache,...patch};toast('Settings saved')}
   msg.textContent=error?'Save failed: '+error.message:'Saved. '+(patch.shop_paused?'The shop is PAUSED. ':'')+'New website page loads and checkouts use these settings.';save.disabled=false};
