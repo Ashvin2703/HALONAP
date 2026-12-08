@@ -72,3 +72,16 @@ test('customer email preview returns the email without sending, and rejects a ba
  assert.equal(r.code,200);assert.equal(r.body.preview,true);assert.equal(r.body.to,order.customer_email);
  assert.ok(r.body.html.includes('SAM15')&&r.body.html.includes('Shop HALONAP'));assert.equal(posted,false);
 });
+
+test('a sent email copy keeps the recipient, subject, both bodies and the order, and never throws',async()=>{
+ const {recordSentEmail,sendOnce}=await import('../lib/customer-emails.js');
+ let row;global.fetch=async(url,opt={})=>{if(url.includes('/sent_emails')&&opt.method==='POST'){row=JSON.parse(opt.body);return new Response('',{status:201})}return reply([])};
+ assert.equal(await recordSentEmail({to:{address:'sam@example.com',name:''},subject:'Re: Hi',html:'<p>x</p>',text:'x'},{kind:'Support reply'}),true);
+ assert.deepEqual(row,{kind:'Support reply',to_email:'sam@example.com',subject:'Re: Hi',html:'<p>x</p>',text:'x',order_id:null});
+ global.fetch=async()=>new Response('',{status:500});
+ assert.equal(await recordSentEmail({to:'sam@example.com',subject:'Hi',text:'x'},{kind:'Message',order_id:order.id}),false);
+ // sendOnce labels the copy by the email it claims.
+ global.fetch=async()=>reply([{id:order.id}]);const sent=[];
+ assert.equal(await sendOnce({...order},'review_request_sent_at',()=>({subject:'How is it?',text:'x'}),async m=>sent.push(m)),true);
+ assert.deepEqual(sent[0].log,{kind:'Review request',order_id:order.id});
+});

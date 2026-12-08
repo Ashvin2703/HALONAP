@@ -26,6 +26,7 @@ const ICONS={
  payments:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
  reviews:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
  messages:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+ sent:'<path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/>',
  marketing:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6l-6 4H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/>',
  analytics:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -139,6 +140,7 @@ const PAGES=[
  {id:'live-chat',label:'Live Chat',icon:'chat',group:'Customers',sub:'Answer customers who asked to talk to a person.'},
  {id:'reviews',label:'Reviews',icon:'reviews',group:'Customers',sub:'Approve customer reviews before they go live.'},
  {id:'messages',label:'Customer Messages',icon:'messages',group:'Customers',sub:'Contact form enquiries and replies.'},
+ {id:'sent',label:'Sent emails',icon:'sent',group:'Customers',sub:'Every email the site has sent to customers, exactly as they received it.'},
  {id:'marketing',label:'Marketing',icon:'marketing',group:'Growth',sub:'Campaign links and the sales they bring in.'},
  {id:'analytics',label:'Analytics',icon:'analytics',group:'Growth',sub:'Orders and paid revenue over time.'},
  {id:'settings',label:'Settings',icon:'settings',group:'Admin',sub:'Price, delivery, shop status and emails.'}
@@ -380,6 +382,7 @@ function details(o,flash,opener,scan){
   const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},look,send);
   write.append(row,status,frame);mails.append(write);
  }
+ const allSent=h('a',{href:'#sent',text:'See every email sent for this order →',style:'display:inline-block;margin-top:12px'});allSent.onclick=e=>{e.preventDefault();sentQuery=orderRef(o);go('sent')};mails.append(allSent);
  body.append(mails);
  const extra=h('div',{class:'drawer-extra'});body.append(extra);
  loadPanel(extra,ops.timeline(extra,o));loadPanel(extra,ops.returnCase(extra,o));
@@ -529,6 +532,47 @@ const TEMPLATES={
  'Product question':'Hi [name],\n\nGreat question. [answer]\n\nThe mask comes in Black, Pink and Grey, and standard UK delivery is free on orders of [threshold] or more.'+SIGN
 };
 let messageFilter='all';
+// Sent emails: copies the server keeps of every customer email (lib/customer-emails.js → sent_emails).
+let sentQuery='';
+async function sentEmails(root){
+ const p=panel(null);root.append(p);
+ const bar=h('div',{class:'toolbar',style:'margin-bottom:18px'}),area=h('div'),viewer=h('div',{style:'margin-top:18px'});p.append(bar,area,viewer);
+ let items=[];
+ const refOf=id=>{const o=orders.find(x=>x.id===id);return o?orderRef(o):''};
+ bar.append(searchBox('Search by email, subject, type or order',sentQuery,v=>{sentQuery=v;show()}),btn('Refresh',{icon:'refresh',onclick:load}));
+ async function open(m,tr){
+  for(const r of area.querySelectorAll('tr.active'))r.classList.remove('active');tr?.classList.add('active');
+  viewer.replaceChildren(h('p',{class:'hint',text:'Loading email…'}));
+  const {data,error}=await sb.from('sent_emails').select('html,text').eq('id',m.id).single();
+  if(error){viewer.replaceChildren(notice('Could not load this email: '+error.message));return}
+  const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const frame=h('iframe',{title:'Sent email',sandbox:'allow-popups allow-popups-to-escape-sandbox',style:'width:100%;height:820px;border:1px solid #ebe9e3;border-radius:12px;background:#f3f2ee'});
+  frame.srcdoc=data.html||'<pre style="font:15px/1.6 -apple-system,Arial,sans-serif;white-space:pre-wrap;padding:24px;margin:0">'+esc(data.text)+'</pre>';
+  viewer.replaceChildren(h('div',{class:'item-meta',style:'margin-bottom:10px'},badge(m.kind),h('span',{text:'To '+m.to_email}),h('span',{text:new Date(m.created_at).toLocaleString('en-GB')})),h('h3',{text:m.subject,style:'margin:0 0 12px'}),frame);
+  viewer.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function show(){
+  area.replaceChildren();viewer.replaceChildren();
+  const q=sentQuery.trim().toLowerCase();
+  const shown=items.filter(m=>!q||[m.to_email,m.subject,m.kind,refOf(m.order_id)].some(v=>String(v||'').toLowerCase().includes(q)));
+  if(!shown.length){area.append(empty(items.length?'No sent emails match that search.':'No emails recorded yet. Emails sent from now on will appear here.'));return}
+  const {wrap,body}=table(['Sent','To','Subject','Type','Order']);
+  for(const m of shown){
+   const tr=h('tr',{class:'clickable'},h('td',null,h('span',{class:'cell-strong',text:shortDate(m.created_at)}),h('span',{class:'sub',text:new Date(m.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})})),
+    h('td',{text:m.to_email}),h('td',{class:'cell-strong',text:m.subject}),h('td',null,badge(m.kind)),h('td',{text:refOf(m.order_id)||'—'}));
+   tr.onclick=()=>open(m,tr);body.append(tr);
+  }
+  area.append(wrap);if(items.length===500)area.append(h('p',{class:'hint',text:'Showing the latest 500 emails.'}));
+ }
+ async function load(){
+  area.replaceChildren(h('p',{class:'hint',text:'Loading sent emails…'}));
+  const {data,error}=await sb.from('sent_emails').select('id,created_at,kind,to_email,subject,order_id').order('created_at',{ascending:false}).limit(500);
+  if(error){area.replaceChildren(notice('Could not load sent emails: '+error.message));return}
+  items=data||[];show();
+ }
+ await load();
+}
+
 async function messages(root){
  loadPanel(root,ops.inbox(root));
  await loadSettings();
@@ -844,7 +888,7 @@ async function liveChat(root){
  chatTimer=setInterval(()=>{if(page!=='live-chat'){clearInterval(chatTimer);return}tick()},2500);
 }
 
-const VIEWS={'live-chat':liveChat,overview,orders:ordersPage,customers,products,payments,reviews,messages,marketing,analytics,settings,packing:root=>loadPanel(root,ops.packing(root)),returns:root=>loadPanel(root,ops.returns(root))};
+const VIEWS={'live-chat':liveChat,overview,orders:ordersPage,customers,products,payments,reviews,messages,sent:sentEmails,marketing,analytics,settings,packing:root=>loadPanel(root,ops.packing(root)),returns:root=>loadPanel(root,ops.returns(root))};
 
 /* ---------- wiring ---------- */
 $('menuBtn').append(icon('menu'));

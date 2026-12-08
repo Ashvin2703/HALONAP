@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import {enquiryReceivedEmail} from '../lib/customer-emails.js';
+import {enquiryReceivedEmail,recordSentEmail} from '../lib/customer-emails.js';
 
 const SUPABASE_URL = 'https://ufhobvpuwhainuheewxb.supabase.co';
 const TOPICS = new Set(['General enquiry','Order tracking','Returns','Product question']);
@@ -44,8 +44,10 @@ export default async function handler(req,res){
     await transport.sendMail({from:{name:'HALONAP Contact Form',address:SMTP_USER},to:'hello@halonap.com',replyTo:record.email,subject:'HALONAP contact: '+record.topic+' ['+ticketId+']',html:notificationHtml(record,ticketId),text:['New contact form message','Reference: '+ticketId,'Name: '+record.name,'Email: '+record.email,'Order: '+(record.order_number||'Not provided'),'Topic: '+record.topic,'','Message:',record.message].join('\n')});
     notified=true;
     try{
-      await transport.sendMail({from:{name:'HALONAP Customer Care',address:SMTP_USER},to:record.email,replyTo:'hello@halonap.com',...enquiryReceivedEmail(record.name,record.topic,ticketId)});
+      const ack={to:record.email,...enquiryReceivedEmail(record.name,record.topic,ticketId)};
+      await transport.sendMail({from:{name:'HALONAP Customer Care',address:SMTP_USER},replyTo:'hello@halonap.com',...ack});
       acknowledged=true;
+      await recordSentEmail(ack,{kind:'Enquiry received'});
     }catch(err){console.error('Customer acknowledgement failed',err?.code||err?.message);}
 
   }catch(err){console.error('Contact notification failed',err?.code||err?.message);}

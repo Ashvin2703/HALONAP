@@ -1,5 +1,4 @@
 import {pushSettings,manageDevices} from '../lib/order-push.js';
-import nodemailer from 'nodemailer';
 import {requireAdmin,database,stripe} from '../lib/commerce.js';
 import {dispatchEmail,customerMessageEmail,mailer} from '../lib/customer-emails.js';
 import {registerTracking} from '../lib/tracking.js';
@@ -34,7 +33,7 @@ async function emailCustomer({order_id,subject,message,code,photo,preview},res){
  if(preview===true)return res.status(200).json({preview:true,to:order.customer_email,...customerMessageEmail(order,s,m,options)});
  const send=mailer();
  if(!send)return res.status(503).json({error:'Email is not configured'});
- try{await send({to:order.customer_email,...customerMessageEmail(order,s,m,options)})}
+ try{await send({to:order.customer_email,...customerMessageEmail(order,s,m,options),log:{kind:'Message',order_id:order.id}})}
  catch(err){console.error('Customer email failed',err?.code||err?.message);return res.status(502).json({error:'The email could not be sent. Try again.'})}
  // The email has gone; a timeline write failure must not make the admin send it twice.
  await database('order_activity',{method:'POST',body:JSON.stringify({order_id:order.id,kind:'Email',detail:('Sent to '+order.customer_email+': '+s+(promo?' (code '+promo+')':'')).slice(0,4000)})}).catch(err=>console.error('Timeline write failed',err?.message));
@@ -63,7 +62,7 @@ export default async function handler(req,res){
   const settings=(await database('store_settings?select=dispatch_email_enabled,dispatch_email_note&id=eq.true'))?.[0]||{};
   // Automatic sends (from saving an order as dispatched) respect the on/off switch; the manual button always sends.
   if(auto===true&&settings.dispatch_email_enabled===false)return res.status(200).json({sent:false,disabled:true});
-  const {SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASSWORD,SMTP_SECURE}=process.env;
+  const {SMTP_HOST,SMTP_USER,SMTP_PASSWORD}=process.env;
   if(!SMTP_HOST||!SMTP_USER||!SMTP_PASSWORD)return res.status(503).json({error:'Email is not configured'});
   // Claim the send first so double clicks or two admins cannot email the customer twice.
   const now=new Date().toISOString();
@@ -72,9 +71,7 @@ export default async function handler(req,res){
   const claimed=await database('customer_orders?id=eq.'+encodeURIComponent(order.id)+'&dispatch_email_sent_at='+(previous?'eq.'+encodeURIComponent(previous):'is.null'),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({dispatch_email_sent_at:now})});
   if(!Array.isArray(claimed)||claimed.length!==1)return res.status(200).json({sent:false,already_sent:true});
   try{
-   const transport=nodemailer.createTransport({host:SMTP_HOST,port:Number(SMTP_PORT||465),secure:SMTP_SECURE==='true',auth:{user:SMTP_USER,pass:SMTP_PASSWORD},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000});
-   const mail=dispatchEmail(order,settings.dispatch_email_note);
-   await transport.sendMail({from:{name:'HALONAP Customer Care',address:SMTP_USER},to:order.customer_email,replyTo:'hello@halonap.com',...mail});
+   await mailer()({to:order.customer_email,...dispatchEmail(order,settings.dispatch_email_note),log:{kind:'Dispatch',order_id:order.id}});
   }catch(err){
    await database('customer_orders?id=eq.'+encodeURIComponent(order.id),{method:'PATCH',body:JSON.stringify({dispatch_email_sent_at:previous})}).catch(()=>{});
    console.error('Dispatch email failed',err?.code||err?.message);

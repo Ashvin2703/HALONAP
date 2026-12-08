@@ -168,6 +168,7 @@ tbody tr{transition:background .12s}
 tbody tr:hover{background:#fbfaf6}
 tbody tr:last-child td{border-bottom:0}
 tr.clickable{cursor:pointer}
+tr.clickable.active{background:var(--gold-soft)}
 td .sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 td.addr{min-width:170px}
 td.addr span{white-space:nowrap}

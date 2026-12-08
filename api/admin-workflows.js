@@ -46,7 +46,7 @@ async function reply(body){
   if(prior?.state==='sent')return {sent:true};
   throw Error('Delivery is unconfirmed. Check the conversation before sending again.');
  }
- await send({to:{address:source.email,name:''},subject,text:data.body,inReplyTo:source.message_id||undefined,references:source.message_id||undefined,messageId:'<'+data.id+'@halonap.com>'});
+ await send({to:{address:source.email,name:''},subject,text:data.body,inReplyTo:source.message_id||undefined,references:source.message_id||undefined,messageId:'<'+data.id+'@halonap.com>',log:{kind:'Support reply'}});
  await database('support_replies?id=eq.'+data.id,{method:'PATCH',body:JSON.stringify({state:'sent'})});
  return {sent:true};
 }
