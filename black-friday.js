@@ -57,7 +57,7 @@
   const side=el('div','bf-promo-side');inner.append(side);
   // Three colours, fanned out. Each opens the shop with that colour already chosen.
   const fan=el('div','bf-fan');
-  for(const [colour,src] of [['Pink','IMG_6088.webp'],['Black','images/IMG_6074.webp'],['Grey','IMG_6093.webp']]){
+  for(const [colour,src] of [['Pink','images/halonap-pink-01-podium.webp'],['Black','images/halonap-black-01-podium.webp'],['Grey','images/halonap-grey-01-podium.webp']]){
    const a=el('a','bf-fan-item bf-fan-'+colour.toLowerCase());a.href='#shop';a.setAttribute('aria-label','Shop '+colour+' for '+money(price));
    const img=el('img');img.src=src;img.alt='';img.decoding='async';
    a.append(img,el('span','bf-fan-label',colour+' · '+money(price)));
