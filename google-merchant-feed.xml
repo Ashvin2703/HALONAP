@@ -26,7 +26,6 @@
 <g:gender>unisex</g:gender>
 <g:material>Nylon/Spandex</g:material>
 <g:product_type>Sleep Masks</g:product_type>
-<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
 </item>
 <item>
 <g:id>HALONAP-MASK-PINK</g:id>
@@ -48,7 +47,6 @@
 <g:gender>unisex</g:gender>
 <g:material>Nylon/Spandex</g:material>
 <g:product_type>Sleep Masks</g:product_type>
-<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
 </item>
 <item>
 <g:id>HALONAP-MASK-GREY</g:id>
@@ -70,7 +68,6 @@
 <g:gender>unisex</g:gender>
 <g:material>Nylon/Spandex</g:material>
 <g:product_type>Sleep Masks</g:product_type>
-<g:shipping><g:country>GB</g:country><g:service>UK Standard Delivery</g:service><g:price>2.99 GBP</g:price></g:shipping>
 </item>
 </channel>
 </rss>
