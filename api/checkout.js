@@ -1,6 +1,20 @@
 import {orderOptInHandler} from '../lib/order-optin.js';
 const PRICES = Object.freeze({Black:'price_1URLHq24vjMaecFfE01eVMSh',Pink:'price_1URNCd24vjMaecFfShkLBUKY',Grey:'price_1URNGr24vjMaecFfnovZJiLp'});
 const SETTINGS_URL='https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=free_delivery_threshold_pence,stripe_prices,shop_paused,pause_message,standard_delivery_pence,express_delivery_pence&id=eq.true';
+// Christmas 2026 "Gift Duo": every 2 masks in one order cost £2.99 less (2 × £12.99 = £25.98 → £22.99).
+// Runs until the end of Christmas Eve (UK time). seasonal/gift-duo.js shows the same offer on the site.
+export const GIFT_DUO=Object.freeze({start:Date.parse('2026-12-15T00:00:00Z'),end:Date.parse('2026-12-25T00:00:00Z'),savePence:299});
+export function giftDuoPairs(quantity,now=Date.now()){return now>=GIFT_DUO.start&&now<GIFT_DUO.end?Math.floor(quantity/2):0}
+// Stripe Checkout only takes saved coupons, so one coupon per number of pairs is created the first time it is needed.
+async function giftDuoCoupon(pairs){
+ const id='HALONAP-GIFT-DUO-'+pairs;
+ const body=new URLSearchParams({id,amount_off:String(pairs*GIFT_DUO.savePence),currency:'gbp',duration:'once',name:'Christmas Gift Duo'});
+ const response=await fetch('https://api.stripe.com/v1/coupons',{method:'POST',headers:{Authorization:`Bearer ${process.env.STRIPE_SECRET_KEY}`,'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+ if(response.ok)return id;
+ const data=await response.json().catch(()=>({}));
+ if(data.error?.code==='resource_already_exists')return id;
+ throw Error('Unable to apply the Gift Duo saving');
+}
 async function storeSettings(){try{const r=await fetch(SETTINGS_URL,{headers:{apikey:'sb_publishable_upE73V2Ve1wcxj8gXZ9U0A_e5EmKhNy'},cache:'no-store'});if(!r.ok)return {};const rows=await r.json();return Array.isArray(rows)&&rows[0]&&typeof rows[0]==='object'?rows[0]:{};}catch{return {};}}
 export default async function handler(req,res){
  if(req.method==='GET'&&req.query?.session_id)return orderOptInHandler(req,res);
@@ -47,6 +61,9 @@ export default async function handler(req,res){
   // Eligible baskets get Free delivery in place of paid Standard (same speed), plus Express.
   if(subtotal>=freeDeliveryFrom)ukShipping[0]={name:'Free UK Delivery (3 business days)',amount:0};
   ukShipping.forEach((option,i)=>{params.set(`shipping_options[${i}][shipping_rate_data][type]`,'fixed_amount');params.set(`shipping_options[${i}][shipping_rate_data][display_name]`,option.name);params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][amount]`,String(option.amount));params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][currency]`,'gbp')});
+  // Gift Duo saving. Stripe does not allow a fixed discount and promotion codes on one checkout, so codes are off for these orders.
+  const pairs=giftDuoPairs(selected.reduce((n,x)=>n+x.quantity,0));
+  if(pairs){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await giftDuoCoupon(pairs));}
   params.set('phone_number_collection[enabled]','true');
   selected.forEach((item,i)=>{params.set(`line_items[${i}][price]`,item.price);params.set(`line_items[${i}][quantity]`,String(item.quantity));});
   const response=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${process.env.STRIPE_SECRET_KEY}`,'Content-Type':'application/x-www-form-urlencoded'},body:params.toString()});

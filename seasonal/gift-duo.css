@@ -1,0 +1,11 @@
+/* HALONAP Christmas 2026 Gift Duo. The bar and hero sticker reuse the .bf-* styles from black-friday.css. */
+.gd-bar .bf-bar-tag{background:#b8323f;color:#fff}
+.gd-bar-duo{color:var(--bf-gold-2,#f3d48a);font-weight:600}
+.gd-sticker{background:radial-gradient(circle at 30% 25%,#7a1f2b,#3d0d15 70%)}
+.gd-sticker .bf-sticker-pct{font-size:clamp(20px,2.4vw,26px)}
+.gd-sticker .bf-sticker-price{font-size:clamp(15px,1.6vw,18px)}
+.gd-pill{display:inline-block;margin:4px 0 12px;padding:8px 14px;border-radius:99px;background:#fbf1e3;border:1px solid #e7c98f;color:#5a3a10;font-size:14px;font-weight:600;line-height:1.35}
+.gd-cart-note{margin:6px 0 10px;font-size:14px;font-weight:600;color:#7a1f2b}
+.gd-cart-note:empty{display:none}
+.gd-cart-note.gd-applied{color:#2f6b3a}
+@media (max-width:600px){.gd-bar-duo{flex-basis:100%}}
