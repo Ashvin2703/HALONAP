@@ -17,6 +17,19 @@
   s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;
   document.head.appendChild(s);
 
+  // Funnel events: add_to_cart when the cart quantity goes up, begin_checkout when Stripe checkout starts.
+  const PRICE=12.99;let lastQty=null;
+  document.addEventListener('halonap:cart',e=>{
+    const q=Number(e.detail?.quantity)||0;
+    if(lastQty!==null&&q>lastQty)gtag('event','add_to_cart',{currency:'GBP',value:+((q-lastQty)*PRICE).toFixed(2),items:[{item_id:'halonap-3d-sleep-mask',item_name:'HALONAP 3D Sleep Mask',price:PRICE,quantity:q-lastQty}]});
+    lastQty=q;
+  });
+  window.halonapTrackCheckout=function(items){
+    const list=Object.entries(items||{}).map(([colour,n])=>({colour,quantity:Math.max(0,Math.floor(Number(n)||0))})).filter(i=>i.quantity>0);if(!list.length)return;
+    const qty=list.reduce((n,i)=>n+i.quantity,0);
+    gtag('event','begin_checkout',{currency:'GBP',value:+(qty*PRICE-(window.halonapGiftDuoSaving?.(qty)||0)).toFixed(2),items:list.map(i=>({item_id:'halonap-3d-sleep-mask',item_name:'HALONAP 3D Sleep Mask',item_variant:i.colour,price:PRICE,quantity:i.quantity}))});
+  };
+
   // Sends one GA4 purchase event per order (reloading the success page does not count it twice).
   window.halonapTrackPurchase=function(order){
     if(!order||!order.order_id||typeof order.value!=='number')return;
