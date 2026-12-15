@@ -23,7 +23,7 @@ valid = [r for r in rows if type(r.get("rating")) is int and 1 <= r["rating"] <=
 if len(rows) >= 1000:
     raise ValueError("Pagination required: refusing to publish an incomplete review count")
 settings_req = urllib.request.Request(
-    "https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=price_pence,standard_delivery_pence&id=eq.true",
+    "https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=price_pence,standard_delivery_pence,free_delivery_threshold_pence&id=eq.true",
     headers={"apikey": KEY, "Accept": "application/json"})
 with urllib.request.urlopen(settings_req, timeout=20) as response:
     settings_rows = json.load(response)
@@ -37,6 +37,8 @@ def pounds(value, low, high):
 
 price = pounds(settings.get("price_pence"), 100, 100000)
 standard = pounds(settings.get("standard_delivery_pence"), 0, 2000)
+if settings.get("free_delivery_threshold_pence") == 0:
+    standard = "0"  # free delivery on every order
 text = HTML.read_text(encoding="utf-8")
 if price:
     # Search snippets in the description meta tags mention the price, so keep them in step.

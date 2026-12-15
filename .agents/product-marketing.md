@@ -10,7 +10,7 @@
 **What it does:** Shaped eye pockets leave room around the eyes and lashes. The contoured fit helps reduce unwanted light while you rest, and the adjustable strap lets each person find a comfortable fit.
 **Product category:** Sleep masks / eye masks for sleeping, in the 3D contoured sub-type. On Amazon UK this is Health & Personal Care > Sleep & Snoring Aids > Sleep Masks.
 **Product type:** D2C e-commerce, single product in 3 colours. Sold on halonap.com, and coming soon to Amazon UK.
-**Business model:** One-off purchase. £12.99 per mask in Black, Pink or Grey. UK Standard delivery £2.99 (about 3 business days), Express £3.99 (1–2 business days), free standard delivery always starts at 2 masks (2 × the current mask price, set in Admin Settings). **Current promotion:** Black Friday / Cyber Monday 2026: £9.99 (was £12.99, save 23%, "£3 off every mask") in all 3 colours, 24 Nov to 30 Nov 2026 at 11:59 pm UK time. Free delivery on 2 masks = £19.98 during the sale. The sale banner removes itself when the sale ends; the price must be set back to £12.99 in Admin Settings.
+**Business model:** One-off purchase. £12.99 per mask in Black, Pink or Grey. Since 15 Dec 2026: free UK Standard delivery on every order (about 2–3 business days; store setting free_delivery_threshold_pence = 0), Express £3.99 (1–2 business days). **Current promotion:** Christmas Gift Duo 2026: any 2 masks for £22.99 (save £2.99), 15–24 Dec 2026. Christmas delivery deadlines on the site: Standard by Thu 18 Dec, Express by Fri 19 Dec. Black Friday (£9.99, 24–30 Nov 2026) has ended.
 Payment by Visa, Mastercard, Apple Pay, Amex, Onelink and Klarna.
 **Materials:**
 - Upper fabric, lower fabric and contact surface: 95% nylon, 5% spandex

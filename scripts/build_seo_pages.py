@@ -183,7 +183,7 @@ PAGES = [
         "faqs": [
             ("Is a sleep mask a good gift?", "It's a practical, personal gift that gets used every night, and most people don't buy a good one for themselves."),
             ("Does it come in gift packaging?", "Each mask comes with its own zip pouch, which makes it easy to wrap. We don't offer gift wrapping at the moment."),
-            ("When should I order for Christmas?", "UK Standard Delivery takes about 3 business days and Express 1–2 business days. Order early in December to be safe, as couriers get busy."),
+            ("When should I order for Christmas?", "UK Standard Delivery is free and takes about 2–3 business days; Express takes 1–2 business days. Order early in December to be safe, as couriers get busy."),
             ("Can they return it if it's not right?", "Unused masks in their original packaging can be returned within 30 days of delivery. See our returns page for details."),
         ],
     },
@@ -430,7 +430,7 @@ PRODUCT_BOX = """<section class="product" aria-labelledby="productTitle"><h2 id=
 <li>100% blackout and side sleeper friendly</li>
 <li>Memory foam padding with a soft-feel nylon and spandex finish</li>
 <li>Adjustable strap and a zip pouch for travel</li>
-<li>Black, Pink or Grey, with free UK standard delivery on 2 masks</li>
+<li>Black, Pink or Grey, with free UK delivery on every order (2–3 business days)</li>
 </ul><a class="shop" href="/#shop">Shop the mask</a></section>"""
 
 

@@ -6,7 +6,7 @@ export const PRODUCTS=Object.freeze({Black:'prod_VSFnEph0uuMBdj',Pink:'prod_VSHm
 const form=obj=>({method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(obj).toString()});
 
 export async function changePrice(pricePence){
- const rows=await database('store_settings?select=price_pence,price_compare_at_pence,stripe_prices&id=eq.true');
+ const rows=await database('store_settings?select=price_pence,price_compare_at_pence,stripe_prices,free_delivery_threshold_pence&id=eq.true');
  if(rows?.length!==1)throw Error('Store settings not found');
  const current=rows[0];
  if(current.price_pence===pricePence)return {price_pence:pricePence,unchanged:true};
@@ -20,7 +20,8 @@ export async function changePrice(pricePence){
  }catch(err){await archive(Object.values(created));throw Error('Stripe price could not be created: '+err.message)}
  // Free standard delivery always starts at two masks. Capped at £200 until db/free-delivery-two-masks.sql
  // (database trigger + wider limit) is applied; after that the trigger keeps it at exactly 2 x price.
- const freeFrom=Math.min(pricePence*2,20000);
+ // Free delivery on every order (threshold 0) stays on when the price changes.
+ const freeFrom=current.free_delivery_threshold_pence===0?0:Math.min(pricePence*2,20000);
  const patch={price_pence:pricePence,stripe_prices:created,free_delivery_threshold_pence:freeFrom};
  // A sale "was" price must stay above the selling price, so clear it if the new price reaches it.
  const compareCleared=current.price_compare_at_pence!=null&&current.price_compare_at_pence<=pricePence;
