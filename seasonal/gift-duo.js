@@ -61,7 +61,7 @@
  function updateCart(q,saving){
   if(!note)return;
   if(saving>0){note.className='gd-cart-note gd-applied';note.textContent='🎁 Gift Duo saving −'+money(saving)+' included';}
-  else if(q===1){note.className='gd-cart-note';note.textContent='🎁 Add 1 more mask: 2 for '+duoPrice()+' with free delivery';}
+  else if(q===1){note.className='gd-cart-note';note.textContent='🎁 Add 1 more mask: 2 for '+duoPrice()+' (save '+money(SAVE)+')';}
   else note.textContent='';
  }
 
