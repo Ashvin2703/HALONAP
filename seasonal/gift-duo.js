@@ -102,6 +102,7 @@
    grid.append(a);
   };
   const paper=(cls,kids)=>{const n=el('div','gd-note '+cls);n.append(el('span','gd-tape'),...kids);grid.append(n);return n};
+  pin('images/halonap-duo-christmas-eve.webp','Two friends on Christmas Eve, one asleep in a black HALONAP sleep mask','Christmas Eve, sorted 🤫','Black',true);
   pin('images/halonap-black-04-lifestyle.webp','Woman asleep in a black HALONAP sleep mask','for the light sleeper','Black',true);
   const priceNote=paper('gd-note-price',[el('span','gd-note-kicker','any 2 colours'),el('span','gd-note-big'),el('span','gd-note-small','free UK delivery')]);
   pin('images/halonap-pink-02-float.webp','Pink HALONAP sleep mask on blush satin','Pink · the softest shade','Pink');
