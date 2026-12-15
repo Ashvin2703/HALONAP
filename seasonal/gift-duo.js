@@ -69,20 +69,58 @@
   barText.textContent=phase().text;countLabel.textContent=phase().label;
   barDuo.textContent='🎁 Gift Duo: any 2 masks '+duoPrice()+' + free delivery';
   if(sticker){sticker.replaceChildren(el('span','bf-sticker-top','Gift Duo'),el('span','bf-sticker-pct','2 for'),el('span','bf-sticker-price',duoPrice()));sticker.setAttribute('aria-label','Gift Duo: any 2 masks for '+duoPrice()+'. Shop now');}
+  if(boardPrice){boardPrice.textContent='Any 2 masks for '+duoPrice()+' · save '+money(SAVE)+' · free UK delivery · until Christmas Eve';document.querySelector('.gd-note-big').textContent=duoPrice();boardDeadline.textContent=phase().text.replace(' for Christmas delivery','');}
   if(pill)pill.textContent='🎁 Christmas Gift Duo: any 2 masks for '+duoPrice()+' (save '+money(SAVE)+') + free UK delivery';
  }
 
  function tick(){
-  if(!live()){document.querySelectorAll('.gd-bar,.gd-sticker,.gd-pill,.gd-cart-note').forEach(n=>n.remove());document.documentElement.classList.remove('bf-on');clearInterval(timer);return}
+  if(!live()){document.querySelectorAll('.gd-bar,.gd-sticker,.gd-pill,.gd-cart-note,.gd-board').forEach(n=>n.remove());document.documentElement.classList.remove('bf-on');clearInterval(timer);return}
   const ms=Math.max(0,phase().until-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
   count.textContent=(d?d+'d ':'')+two(h)+'h '+two(m)+'m '+two(s)+'s';
   if(barText.textContent!==phase().text)render();
  }
 
+
+ // Pinterest-style moodboard of pinned photos and paper notes, just above the shop.
+ let boardPrice,boardDeadline;
+ function board(){
+  const shop=document.getElementById('shop');if(!shop)return;
+  const sec=el('section','gd-board');sec.setAttribute('aria-labelledby','gdBoardTitle');
+  const head=el('div','gd-board-head');
+  head.append(el('p','gd-eyebrow','The Gift Duo · Christmas 2026'));
+  const h=el('h2','gd-board-title');h.id='gdBoardTitle';h.append('Two masks, ',el('em',null,'two good nights.'));head.append(h);
+  boardPrice=el('p','gd-board-sub');head.append(boardPrice);
+  const cta=el('a','gd-board-cta','Shop the Gift Duo');cta.href='#shop';head.append(cta);
+  sec.append(head);
+  const grid=el('div','gd-masonry');
+  const pin=(src,alt,caption,colour,tall)=>{
+   const a=el('a','gd-pin'+(tall?' gd-tall':''));a.href='#shop';
+   const fig=el('span','gd-pin-img');const img=el('img');img.src=src;img.alt=alt;img.loading='lazy';img.decoding='async';
+   fig.append(img,el('span','gd-pin-save','Shop'));a.append(fig);
+   if(caption)a.append(el('span','gd-pin-cap',caption));
+   if(colour)a.addEventListener('click',()=>setTimeout(()=>document.querySelector('#shop [data-colour="'+colour+'"]')?.click(),60));
+   grid.append(a);
+  };
+  const paper=(cls,kids)=>{const n=el('div','gd-note '+cls);n.append(el('span','gd-tape'),...kids);grid.append(n);return n};
+  pin('images/halonap-black-04-lifestyle.webp','Woman asleep in a black HALONAP sleep mask','for the light sleeper','Black',true);
+  const priceNote=paper('gd-note-price',[el('span','gd-note-kicker','any 2 colours'),el('span','gd-note-big'),el('span','gd-note-small','free UK delivery')]);
+  pin('images/halonap-pink-02-float.webp','Pink HALONAP sleep mask on blush satin','Pink · the softest shade','Pink');
+  pin('images/halonap-grey-05-lifestyle.webp','Woman asleep in a grey HALONAP sleep mask','Grey · quiet simplicity','Grey',true);
+  paper('gd-note-list',[el('span','gd-note-kicker','gift it to'),...['her 🤍','him','the frequent flyer ✈︎','the night-shift hero','yourself, honestly'].map(t=>el('span','gd-note-line',t))]);
+  pin('images/halonap-all-colours.webp','HALONAP sleep masks in black, grey and pink','mix any two',null);
+  pin('images/halonap-pink-04-strap.webp','Close-up of the pink mask eye cups and strap','3D eye cups, no pressure','Pink',true);
+  boardDeadline=paper('gd-note-date',[el('span','gd-note-kicker','for Christmas'),el('span','gd-note-line gd-deadline')]).querySelector('.gd-deadline');
+  pin('images/halonap-pink-05-lifestyle.webp','Woman asleep in a pink HALONAP sleep mask','for the lie-in','Pink');
+  pin('images/IMG_6071.webp','Close-up of the HALONAP logo on the black mask','stocking-filler sized','Black');
+  sec.append(grid);
+  shop.before(sec);
+  boardPrice.dataset.ready='1';
+ }
+
  let timer;
  function build(){
   const p=window.halonapSettings?.price_pence;if(Number.isInteger(p)&&p>0)price=p/100;
-  bar();heroSticker();shopPill();cartNote();render();
+  bar();heroSticker();shopPill();cartNote();board();render();
   timer=setInterval(tick,1000);tick();
  }
  document.addEventListener('halonap:cart',e=>updateCart(e.detail.quantity,e.detail.saving));

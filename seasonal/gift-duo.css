@@ -1,11 +1,69 @@
-/* HALONAP Christmas 2026 Gift Duo. The bar and hero sticker reuse the .bf-* styles from black-friday.css. */
-.gd-bar .bf-bar-tag{background:#b8323f;color:#fff}
-.gd-bar-duo{color:var(--bf-gold-2,#f3d48a);font-weight:600}
-.gd-sticker{background:radial-gradient(circle at 30% 25%,#7a1f2b,#3d0d15 70%)}
-.gd-sticker .bf-sticker-pct{font-size:clamp(20px,2.4vw,26px)}
-.gd-sticker .bf-sticker-price{font-size:clamp(15px,1.6vw,18px)}
-.gd-pill{display:inline-block;margin:4px 0 12px;padding:8px 14px;border-radius:99px;background:#fbf1e3;border:1px solid #e7c98f;color:#5a3a10;font-size:14px;font-weight:600;line-height:1.35}
-.gd-cart-note{margin:6px 0 10px;font-size:14px;font-weight:600;color:#7a1f2b}
+/* HALONAP Christmas 2026 Gift Duo, soft "Pinterest moodboard" look: blush, cream, rounded pins and paper notes.
+   The bar and hero sticker reuse the layout of the .bf-* styles in black-friday.css and recolour them here. */
+:root{--gd-blush:#f6e3df;--gd-rose:#e9c3bd;--gd-cream:#fbf6f0;--gd-ink:#3b2a2a;--gd-wine:#8c3b46;--gd-muted:#8a7470}
+
+/* 1. Top bar: blush instead of black */
+.gd-bar{background:linear-gradient(90deg,#f3dcd7,#f9ece8 50%,#f3dcd7);color:var(--gd-ink);border-bottom:1px solid var(--gd-rose)}
+.gd-bar::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%)}
+.gd-bar .bf-bar-tag{background:var(--gd-wine);color:#fff;animation:none}
+.gd-bar-duo{color:var(--gd-wine);font-weight:600}
+.gd-bar .bf-bar-count b{color:var(--gd-ink)}
+.gd-bar .bf-bar-cta{color:var(--gd-wine)}
+.gd-bar .bf-bar-cta:hover{color:var(--gd-ink)}
+
+/* 2. Hero sticker: a cream gift tag */
+.gd-sticker{background:var(--gd-cream);color:var(--gd-ink);box-shadow:0 14px 30px rgba(59,42,42,.22),inset 0 0 0 2px var(--gd-rose),inset 0 0 0 7px var(--gd-cream),inset 0 0 0 8px rgba(140,59,70,.35)}
+.gd-sticker .bf-sticker-top{color:var(--gd-wine)}
+.gd-sticker .bf-sticker-pct{color:var(--gd-ink);font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,26px)}
+.gd-sticker .bf-sticker-price{color:var(--gd-wine);font-size:clamp(15px,1.6vw,18px)}
+
+/* 3. Price note and bag note */
+.gd-pill{display:inline-block;margin:4px 0 12px;padding:8px 14px;border-radius:99px;background:var(--gd-blush);border:1px solid var(--gd-rose);color:var(--gd-wine);font-size:14px;font-weight:600;line-height:1.35}
+.gd-cart-note{margin:6px 0 10px;font-size:14px;font-weight:600;color:var(--gd-wine)}
 .gd-cart-note:empty{display:none}
 .gd-cart-note.gd-applied{color:#2f6b3a}
-@media (max-width:600px){.gd-bar-duo{flex-basis:100%}}
+
+/* 4. Moodboard section */
+.gd-board{background:radial-gradient(ellipse at top,#fdf3f0,var(--gd-cream) 60%);padding:clamp(48px,7vw,96px) 5%;color:var(--gd-ink)}
+.gd-board-head{max-width:640px;margin:0 auto clamp(28px,4vw,48px);text-align:center}
+.gd-eyebrow{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gd-wine)}
+.gd-board-title{margin:0 0 14px;font:500 clamp(34px,5vw,58px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.01em}
+.gd-board-title em{font-style:italic;color:var(--gd-wine)}
+.gd-board-sub{margin:0 0 22px;color:var(--gd-muted);font-size:16px}
+.gd-board-cta{display:inline-block;padding:14px 28px;border-radius:99px;background:var(--gd-ink);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,background .2s}
+.gd-board-cta:hover{background:var(--gd-wine);transform:translateY(-2px)}
+
+.gd-masonry{max-width:1180px;margin:0 auto;columns:4 220px;column-gap:16px}
+.gd-pin,.gd-note{display:block;break-inside:avoid;margin:0 0 16px}
+.gd-pin{color:var(--gd-ink);text-decoration:none}
+.gd-pin-img{position:relative;display:block;overflow:hidden;border-radius:18px;background:var(--gd-blush)}
+.gd-pin-img img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .3s}
+.gd-tall .gd-pin-img img{aspect-ratio:3/4.4}
+.gd-pin:hover .gd-pin-img img{transform:scale(1.04);filter:brightness(.92)}
+.gd-pin-save{position:absolute;top:12px;right:12px;padding:8px 16px;border-radius:99px;background:var(--gd-wine);color:#fff;font-size:13px;font-weight:700;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
+.gd-pin:hover .gd-pin-save,.gd-pin:focus-visible .gd-pin-save{opacity:1;transform:none}
+.gd-pin-cap{display:block;padding:8px 4px 0;font-size:13.5px;font-weight:600;color:var(--gd-ink)}
+
+/* Paper notes with a strip of washi tape */
+.gd-note{position:relative;padding:30px 22px 24px;border-radius:6px;background:#fffaf3;box-shadow:0 10px 24px rgba(59,42,42,.10),0 1px 0 rgba(59,42,42,.06);text-align:center;transform:rotate(-1.4deg)}
+.gd-note:nth-child(even){transform:rotate(1.2deg)}
+.gd-tape{position:absolute;top:-10px;left:50%;width:88px;height:22px;margin-left:-44px;background:rgba(233,195,189,.75);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.gd-note-kicker{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gd-muted)}
+.gd-note-big{display:block;font:italic 600 clamp(40px,4.4vw,54px)/1.05 'Playfair Display',Georgia,serif;color:var(--gd-wine)}
+.gd-note-small{display:block;margin-top:6px;font-size:14px;color:var(--gd-ink)}
+.gd-note-price{background:var(--gd-blush)}
+.gd-note-line{display:block;font:italic 500 19px/1.6 'Playfair Display',Georgia,serif;color:var(--gd-ink)}
+.gd-note-date{background:#f3ece3}
+.gd-note-date .gd-note-line{font-size:17px;line-height:1.45}
+
+@media (max-width:600px){
+ .gd-bar-duo{flex-basis:100%}
+ .gd-masonry{columns:2;column-gap:10px}
+ .gd-pin,.gd-note{margin-bottom:10px}
+ .gd-pin-img{border-radius:14px}
+ .gd-pin-save{display:none}
+ .gd-pin-cap{font-size:12.5px}
+ .gd-note{padding:24px 12px 18px}
+ .gd-note-line{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.gd-pin-img img,.gd-board-cta,.gd-pin-save{transition:none}.gd-bar::after{animation:none}}
