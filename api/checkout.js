@@ -1,5 +1,5 @@
 import {orderOptInHandler} from '../lib/order-optin.js';
-import {welcomeSignup,checkWelcome,welcomeCoupon,welcomeSavingPence} from '../lib/welcome.js';
+import {accountWelcome,welcomeCoupon,welcomeSavingPence} from '../lib/welcome.js';
 const PRICES = Object.freeze({Black:'price_1URLHq24vjMaecFfE01eVMSh',Pink:'price_1URNCd24vjMaecFfShkLBUKY',Grey:'price_1URNGr24vjMaecFfnovZJiLp'});
 const SETTINGS_URL='https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=free_delivery_threshold_pence,stripe_prices,shop_paused,pause_message,standard_delivery_pence,express_delivery_pence&id=eq.true';
 // Christmas 2026 "Gift Duo": every 2 masks in one order cost £2.99 less (2 × £12.99 = £25.98 → £22.99).
@@ -20,7 +20,6 @@ async function storeSettings(){try{const r=await fetch(SETTINGS_URL,{headers:{ap
 export default async function handler(req,res){
  if(req.method==='GET'&&req.query?.session_id)return orderOptInHandler(req,res);
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({error:'Method not allowed'});}
- if(req.query?.action==='welcome')return welcomeSignup(req,res);
  if(!process.env.STRIPE_SECRET_KEY){return res.status(503).json({error:'Checkout setup pending. Contact HALONAP.'});}
  try{
   const items=req.body?.items;
@@ -41,9 +40,9 @@ export default async function handler(req,res){
   const freeDeliveryFrom=pick(s.free_delivery_threshold_pence,2500,200000),standardPence=pick(s.standard_delivery_pence,299,2000),expressPence=pick(s.express_delivery_pence,399,3000);
   for(const item of selected){const id=s.stripe_prices?.[item.colour];if(typeof id==='string'&&/^price_[A-Za-z0-9]+$/.test(id))item.price=id;}
   for(const item of selected){const record=inventory.find(v=>v.colour===item.colour);if(!record||!record.is_active)return res.status(409).json({error:item.colour+' is currently unavailable.'});if(record.stock_quantity!==null&&record.stock_quantity<item.quantity)return res.status(409).json({error:'Only '+record.stock_quantity+' '+item.colour+' masks available.'});}
-  let verifiedUserId=null;
+  let verifiedUserId=null,account=null;
   const bearer=(req.headers.authorization||'').match(/^Bearer (.+)$/i);
-  if(bearer){const auth=await fetch('https://ufhobvpuwhainuheewxb.supabase.co/auth/v1/user',{headers:{apikey:'sb_publishable_upE73V2Ve1wcxj8gXZ9U0A_e5EmKhNy',Authorization:'Bearer '+bearer[1]}});if(auth.ok){const account=await auth.json();verifiedUserId=account.id||null}}
+  if(bearer){const auth=await fetch('https://ufhobvpuwhainuheewxb.supabase.co/auth/v1/user',{headers:{apikey:'sb_publishable_upE73V2Ve1wcxj8gXZ9U0A_e5EmKhNy',Authorization:'Bearer '+bearer[1]}});if(auth.ok){account=await auth.json();verifiedUserId=account.id||null}}
   const params=new URLSearchParams();
   if(verifiedUserId)params.set('client_reference_id',verifiedUserId);
   params.set('mode','payment');
@@ -64,10 +63,11 @@ export default async function handler(req,res){
   if(subtotal>=freeDeliveryFrom)ukShipping[0]={name:'Free UK Delivery (2–3 business days)',amount:0};
   ukShipping.forEach((option,i)=>{params.set(`shipping_options[${i}][shipping_rate_data][type]`,'fixed_amount');params.set(`shipping_options[${i}][shipping_rate_data][display_name]`,option.name);params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][amount]`,String(option.amount));params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][currency]`,'gbp')});
   // One automatic discount per checkout (Stripe allows one, and then no promotion codes): the Gift Duo saving
-  // or the welcome 10% for a signed-up first-time customer on the device they signed up on, whichever saves more.
-  // With the welcome discount the checkout email is fixed to the signed-up email, and the webhook marks it used.
+  // or the welcome 10% for a signed-in account with a confirmed email and no earlier order, whichever saves more.
+  // One welcome discount per email and per device. The checkout email is fixed to the account email,
+  // and the webhook marks the discount used once the order is paid.
   const pairs=giftDuoPairs(selected.reduce((n,x)=>n+x.quantity,0));
-  const welcome=await checkWelcome(req.body?.welcome);
+  const welcome=await accountWelcome(account,req.body?.welcome?.device);
   if(welcome&&welcomeSavingPence(subtotal)>pairs*GIFT_DUO.savePence){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await welcomeCoupon());params.set('customer_email',welcome.email);params.set('metadata[welcome_id]',welcome.id);}
   else if(pairs){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await giftDuoCoupon(pairs));}
   params.set('phone_number_collection[enabled]','true');

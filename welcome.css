@@ -19,7 +19,7 @@ html.wl-open{overflow:hidden}
 .wl-status[data-state=error]{color:#9a2c1f}
 .wl-fine{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#77756e}
 .wl-fine a{color:inherit}
-.wl-done .wl-submit{margin-top:4px}
+.wl-signin{display:block;margin:14px auto 0;font-size:14px}
 .wl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wl-tab{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9000;padding:10px 16px;border:0;border-radius:999px;background:#272724;color:#fff;font:700 13px/1 'DM Sans',Arial,sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
 .wl-tab[hidden]{display:none}
