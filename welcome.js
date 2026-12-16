@@ -31,7 +31,7 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog)hide(true)});
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')hide(true);if(e.key==='Tab'){const f=[...box.querySelectorAll('button,a')].filter(x=>x.offsetParent);if(!f.length)return;const first=f[0],last=f.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
   document.body.append(dialog);
-  tab=el('button','wl-tab','10% off');tab.type='button';tab.setAttribute('aria-label','Get 10% off your first order');tab.onclick=()=>show();
+  tab=el('button','wl-tab');{const icon=el('span','wl-tab-icon','🎁');icon.setAttribute('aria-hidden','true');const words=el('span','wl-tab-words');words.append(el('span','wl-tab-big','10% off'),el('span','wl-tab-small','your first order'));tab.append(icon,words)}tab.type='button';tab.setAttribute('aria-label','Get 10% off your first order');tab.onclick=()=>show();
   document.body.append(tab);
  }
 
