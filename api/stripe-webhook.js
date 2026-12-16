@@ -2,6 +2,7 @@ import {database, syncOrderRefund} from '../lib/commerce.js';
 import {notifyPaidOrder,notifyAdmins} from '../lib/order-push.js';
 import {sendOrderConfirmation} from '../lib/customer-emails.js';
 import {handleTestWebhook} from '../lib/stripe-test-webhook.js';
+import {markWelcomeUsed} from '../lib/welcome.js';
 export const config = { api: { bodyParser: false } };
 import crypto from 'node:crypto';
 const SUPABASE='https://ufhobvpuwhainuheewxb.supabase.co';
@@ -43,6 +44,8 @@ export default async function handler(req,res){
   // The order is saved; a confirmation email problem must not make Stripe retry the payment event.
   // Unsent confirmations show up in the daily brief.
   const saved=await result.json();
+  // Welcome 10%: one use per email and device. A failure here must not make Stripe retry the payment event.
+  if(session.metadata?.welcome_id){try{await markWelcomeUsed(session.metadata.welcome_id,row.order_number)}catch(err){console.error('Welcome discount not marked used',err?.message)}}
   try{if(saved?.order_id)await sendOrderConfirmation(saved.order_id)}catch(err){console.error('Order confirmation email failed',err?.code||err?.message)}
   if(saved?.order_id){try{const [o]=await database('customer_orders?select=order_ref&id=eq.'+encodeURIComponent(saved.order_id));if(o?.order_ref)row.order_ref=o.order_ref}catch{}}
   if(saved?.order_id)await notifyPaidOrder(saved.order_id,row,new Date(event.created*1000+999).toISOString());

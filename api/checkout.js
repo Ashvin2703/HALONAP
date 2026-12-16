@@ -1,4 +1,5 @@
 import {orderOptInHandler} from '../lib/order-optin.js';
+import {welcomeSignup,checkWelcome,welcomeCoupon,welcomeSavingPence} from '../lib/welcome.js';
 const PRICES = Object.freeze({Black:'price_1URLHq24vjMaecFfE01eVMSh',Pink:'price_1URNCd24vjMaecFfShkLBUKY',Grey:'price_1URNGr24vjMaecFfnovZJiLp'});
 const SETTINGS_URL='https://ufhobvpuwhainuheewxb.supabase.co/rest/v1/store_settings?select=free_delivery_threshold_pence,stripe_prices,shop_paused,pause_message,standard_delivery_pence,express_delivery_pence&id=eq.true';
 // Christmas 2026 "Gift Duo": every 2 masks in one order cost £2.99 less (2 × £12.99 = £25.98 → £22.99).
@@ -19,6 +20,7 @@ async function storeSettings(){try{const r=await fetch(SETTINGS_URL,{headers:{ap
 export default async function handler(req,res){
  if(req.method==='GET'&&req.query?.session_id)return orderOptInHandler(req,res);
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({error:'Method not allowed'});}
+ if(req.query?.action==='welcome')return welcomeSignup(req,res);
  if(!process.env.STRIPE_SECRET_KEY){return res.status(503).json({error:'Checkout setup pending. Contact HALONAP.'});}
  try{
   const items=req.body?.items;
@@ -61,9 +63,13 @@ export default async function handler(req,res){
   // Eligible baskets get Free delivery in place of paid Standard (same speed), plus Express.
   if(subtotal>=freeDeliveryFrom)ukShipping[0]={name:'Free UK Delivery (2–3 business days)',amount:0};
   ukShipping.forEach((option,i)=>{params.set(`shipping_options[${i}][shipping_rate_data][type]`,'fixed_amount');params.set(`shipping_options[${i}][shipping_rate_data][display_name]`,option.name);params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][amount]`,String(option.amount));params.set(`shipping_options[${i}][shipping_rate_data][fixed_amount][currency]`,'gbp')});
-  // Gift Duo saving. Stripe does not allow a fixed discount and promotion codes on one checkout, so codes are off for these orders.
+  // One automatic discount per checkout (Stripe allows one, and then no promotion codes): the Gift Duo saving
+  // or the welcome 10% for a signed-up first-time customer on the device they signed up on, whichever saves more.
+  // With the welcome discount the checkout email is fixed to the signed-up email, and the webhook marks it used.
   const pairs=giftDuoPairs(selected.reduce((n,x)=>n+x.quantity,0));
-  if(pairs){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await giftDuoCoupon(pairs));}
+  const welcome=await checkWelcome(req.body?.welcome);
+  if(welcome&&welcomeSavingPence(subtotal)>pairs*GIFT_DUO.savePence){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await welcomeCoupon());params.set('customer_email',welcome.email);params.set('metadata[welcome_id]',welcome.id);}
+  else if(pairs){params.delete('allow_promotion_codes');params.set('discounts[0][coupon]',await giftDuoCoupon(pairs));}
   params.set('phone_number_collection[enabled]','true');
   selected.forEach((item,i)=>{params.set(`line_items[${i}][price]`,item.price);params.set(`line_items[${i}][quantity]`,String(item.quantity));});
   const response=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${process.env.STRIPE_SECRET_KEY}`,'Content-Type':'application/x-www-form-urlencoded'},body:params.toString()});
