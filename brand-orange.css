@@ -1,0 +1,39 @@
+/* HALONAP brand direction (Dec 2026): navy base, orange energy, gold only in the logo.
+   Buy buttons and offer badges use orange-deep with white text (4.8:1).
+   Brand kit: https://claude.ai/artifact/Dj27iPx54qeCPM3vqheYuk */
+:root{--hn-orange:#e34a08;--hn-orange-deep:#cc4207;--hn-orange-press:#b33a06;--hn-navy:#101b4b}
+
+/* Buy buttons */
+.editorial-store #buyNow,
+.editorial-store #checkout,
+.hn-sticky-buy #hnStickyAdd,
+.editorial-store a.hero-shop,
+.editorial-store a.mini-shop,
+.gd-board-cta,
+.wl-submit{background:var(--hn-orange-deep);border-color:var(--hn-orange-deep);color:#fff}
+
+.editorial-store #buyNow:hover,
+.editorial-store #checkout:hover,
+.hn-sticky-buy #hnStickyAdd:hover,
+.editorial-store a.hero-shop:hover,
+.editorial-store a.mini-shop:hover,
+.gd-board-cta:hover,
+.wl-submit:hover,
+.wl-submit:focus-visible{background:var(--hn-orange-press);color:#fff}
+
+.editorial-store #buyNow:focus-visible,
+.editorial-store #checkout:focus-visible,
+.hn-sticky-buy #hnStickyAdd:focus-visible,
+.editorial-store a.hero-shop:focus-visible,
+.editorial-store a.mini-shop:focus-visible,
+.gd-board-cta:focus-visible,
+.wl-submit:focus-visible{outline:2px solid var(--hn-navy);outline-offset:3px}
+
+/* Offer badges */
+.gd-bar .bf-bar-tag,
+.gd-pin-save{background:var(--hn-orange-deep);color:#fff}
+
+.gd-sticker{background:var(--hn-orange-deep);color:#fff;box-shadow:0 14px 30px rgba(16,27,75,.22),inset 0 0 0 6px var(--hn-orange-deep),inset 0 0 0 7px rgba(255,250,247,.7)}
+.gd-sticker .bf-sticker-top,
+.gd-sticker .bf-sticker-pct,
+.gd-sticker .bf-sticker-price{color:#fff}
