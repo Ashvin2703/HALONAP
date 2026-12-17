@@ -1,5 +1,5 @@
 /* HALONAP Support chat (inside "How can we help?"). Black, warm cream and gold, matching halonap.com. */
-.lc{--lc-ink:#141414;--lc-text:#2b2b28;--lc-muted:#77756e;--lc-line:#ebe8e1;--lc-cream:#faf8f4;--lc-gold:#d9a83e;--lc-gold-soft:#fbf3e1;
+.lc{--lc-ink:#101b4b;--lc-text:#2b2b28;--lc-muted:#77756e;--lc-line:#ebe8e1;--lc-cream:#faf8f4;--lc-gold:#e34a08;--lc-gold-soft:#fdeee6;
  display:flex;flex-direction:column;min-height:0;height:min(600px,70vh);border:1px solid var(--lc-line);border-radius:22px;background:#fff;overflow:hidden;
  box-shadow:0 1px 2px rgba(20,20,20,.04),0 18px 48px rgba(20,20,20,.10);text-align:left;font-size:14.5px;line-height:1.5;color:var(--lc-text)}
 

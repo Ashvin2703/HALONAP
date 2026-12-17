@@ -1,6 +1,6 @@
 /* HALONAP Christmas 2026 Gift Duo, soft "Pinterest moodboard" look: blush, cream, rounded pins and paper notes.
    The bar and hero sticker reuse the layout of the .bf-* styles in black-friday.css and recolour them here. */
-:root{--gd-blush:#f6e3df;--gd-rose:#e9c3bd;--gd-cream:#fbf6f0;--gd-ink:#3b2a2a;--gd-wine:#8c3b46;--gd-muted:#8a7470}
+:root{--gd-blush:#fdeee6;--gd-rose:#f6c9b1;--gd-cream:#fffaf7;--gd-ink:#101b4b;--gd-wine:#b33a06;--gd-muted:#58617e}
 
 /* 1. Top bar: blush instead of black */
 .gd-bar{background:linear-gradient(90deg,#f3dcd7,#f9ece8 50%,#f3dcd7);color:var(--gd-ink);border-bottom:1px solid var(--gd-rose)}
@@ -12,7 +12,7 @@
 .gd-bar .bf-bar-cta:hover{color:var(--gd-ink)}
 
 /* 2. Hero sticker: a cream gift tag */
-.gd-sticker{background:var(--gd-cream);color:var(--gd-ink);box-shadow:0 14px 30px rgba(59,42,42,.22),inset 0 0 0 2px var(--gd-rose),inset 0 0 0 7px var(--gd-cream),inset 0 0 0 8px rgba(140,59,70,.35)}
+.gd-sticker{background:var(--gd-cream);color:var(--gd-ink);box-shadow:0 14px 30px rgba(16,27,75,.22),inset 0 0 0 2px var(--gd-rose),inset 0 0 0 7px var(--gd-cream),inset 0 0 0 8px rgba(204,66,7,.35)}
 .gd-sticker .bf-sticker-top{color:var(--gd-wine)}
 .gd-sticker .bf-sticker-pct{color:var(--gd-ink);font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,26px)}
 .gd-sticker .bf-sticker-price{color:var(--gd-wine);font-size:clamp(15px,1.6vw,18px)}
@@ -45,7 +45,7 @@
 .gd-pin-cap{display:block;padding:8px 4px 0;font-size:13.5px;font-weight:600;color:var(--gd-ink)}
 
 /* Paper notes with a strip of washi tape */
-.gd-note{position:relative;padding:30px 22px 24px;border-radius:6px;background:#fffaf3;box-shadow:0 10px 24px rgba(59,42,42,.10),0 1px 0 rgba(59,42,42,.06);text-align:center;transform:rotate(-1.4deg)}
+.gd-note{position:relative;padding:30px 22px 24px;border-radius:6px;background:#fffaf3;box-shadow:0 10px 24px rgba(16,27,75,.10),0 1px 0 rgba(16,27,75,.06);text-align:center;transform:rotate(-1.4deg)}
 .gd-note:nth-child(even){transform:rotate(1.2deg)}
 .gd-tape{position:absolute;top:-10px;left:50%;width:88px;height:22px;margin-left:-44px;background:rgba(233,195,189,.75);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .gd-note-kicker{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gd-muted)}
@@ -53,7 +53,7 @@
 .gd-note-small{display:block;margin-top:6px;font-size:14px;color:var(--gd-ink)}
 .gd-note-price{background:var(--gd-blush)}
 .gd-note-line{display:block;font:italic 500 19px/1.6 'Playfair Display',Georgia,serif;color:var(--gd-ink)}
-.gd-note-date{background:#f3ece3}
+.gd-note-date{background:#fdf3ec}
 .gd-note-date .gd-note-line{font-size:17px;line-height:1.45}
 
 @media (max-width:600px){
