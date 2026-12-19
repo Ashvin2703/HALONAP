@@ -51,7 +51,10 @@
 
  function autoOpen(){
   if(signedIn||q.get('checkout')||Number(store.get(SNOOZE_KEY)||0)>Date.now())return;
-  let fired=false;const fire=()=>{if(fired)return;fired=true;removeEventListener('scroll',onScroll);if(!signedIn&&!document.body.classList.contains('shop-open')&&!document.querySelector('.account-panel:not([hidden])'))show()};
+  let fired=false;const fire=()=>{if(fired)return;fired=true;removeEventListener('scroll',onScroll);
+   // One box at a time: while the cookie choice is open, wait for it and then a few seconds more.
+   if(document.querySelector('#hn-cookie-panel.hn-visible')){addEventListener('halonap:consent',()=>setTimeout(()=>{fired=false;fire()},5000),{once:true});return}
+   if(!signedIn&&!document.body.classList.contains('shop-open')&&!document.querySelector('.account-panel:not([hidden])'))show()};
   const onScroll=()=>{if(scrollY>innerHeight*1.5)fire()};
   setTimeout(fire,15000);addEventListener('scroll',onScroll,{passive:true});
  }
