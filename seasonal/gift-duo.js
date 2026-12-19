@@ -7,8 +7,8 @@
  const END=Date.parse('2026-12-25T00:00:00Z');        // end of Christmas Eve, UK time
  const SAVE=2.99;                                    // per pair, in pounds; must match GIFT_DUO.savePence
  // Christmas delivery deadlines (UK time is UTC in December).
- const STANDARD_BY=Date.parse('2026-12-19T00:00:00Z'); // order by end of Thu 18 Dec with Standard
- const EXPRESS_BY=Date.parse('2026-12-20T00:00:00Z');  // order by end of Fri 19 Dec with Express
+ const STANDARD_BY=Date.parse('2026-12-19T00:00:00Z'); // order by end of Fri 18 Dec with Standard
+ const EXPRESS_BY=Date.parse('2026-12-20T00:00:00Z');  // order by end of Sat 19 Dec with Express
  const live=()=>Date.now()>=START&&Date.now()<END;
  if(!live())return;
 
@@ -22,8 +22,8 @@
 
  function phase(){
   const now=Date.now();
-  if(now<STANDARD_BY)return {until:STANDARD_BY,label:'Order within ',text:'Order by Thu 18 Dec for Christmas delivery (Express until Fri 19 Dec)'};
-  if(now<EXPRESS_BY)return {until:EXPRESS_BY,label:'Order within ',text:'Last days for Christmas delivery: choose Express by Fri 19 Dec'};
+  if(now<STANDARD_BY)return {until:STANDARD_BY,label:'Order within ',text:'Order by Fri 18 Dec for Christmas delivery (Express until Sat 19 Dec)'};
+  if(now<EXPRESS_BY)return {until:EXPRESS_BY,label:'Order within ',text:'Christmas delivery: choose Express by Sat 19 Dec'};
   return {until:END,label:'Ends in ',text:'Gift Duo ends on Christmas Eve'};
  }
 
@@ -38,6 +38,8 @@
   document.querySelector('.header')?.before(b);
   document.documentElement.classList.add('bf-on');
   const setH=()=>document.documentElement.style.setProperty('--bf-bar-h',b.offsetHeight+'px');setH();addEventListener('resize',setH);
+  // The text is filled in (and wraps on phones) after this runs, so follow the bar's real height.
+  if(window.ResizeObserver)new ResizeObserver(setH).observe(b);
  }
 
  let sticker;

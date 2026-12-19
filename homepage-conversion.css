@@ -21,3 +21,18 @@
 
 /* Review summary above the list */
 .editorial-store .review-summary{text-align:center;margin:14px auto 0;font:500 16px/1.4 'DM Sans',system-ui,sans-serif;color:#111d50}
+
+/* Buy bar on phones (homepage-conversion.js) */
+.hn-buybar{display:none}
+@media(max-width:750px){
+  .hn-buybar:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ddd9d0;box-shadow:0 -10px 24px -16px #0005}
+  .hn-buybar button{font-family:'DM Sans',system-ui,sans-serif;cursor:pointer}
+  .hn-buybar-info{flex:1;padding:4px 0;border:0;background:none;text-align:left;font-size:16px;font-weight:600;color:#101b4b}
+  .hn-buybar-info span{display:block;margin-top:2px;font-size:13px;font-weight:400;text-decoration:underline;color:#58617e}
+  .hn-buybar-go{flex:none;min-width:150px;min-height:48px;border:0;border-radius:99px;background:#cc4207;color:#fff;font-size:16px;font-weight:600}
+  .hn-buybar-go:disabled{opacity:.5}
+  .hn-buybar button:focus-visible{outline:2px solid #101b4b;outline-offset:3px}
+}
+
+.hn-amazon-note{margin:14px 0 0;text-align:center;font-size:14px;color:#58617e}
+.hn-amazon-note a{color:#101b4b;text-decoration:underline}
