@@ -24,7 +24,7 @@ PAGES = [
             "If you have lash extensions, a flat sleep mask can press on them and bend them out of shape overnight. A 3D contoured mask is built differently: the eye area is shaped into soft pockets that sit away from your eyes.",
             "The HALONAP 3D Contoured Sleep Mask leaves room around your eyes and lashes, so you can block out light without the mask resting on your extensions.",
         ],
-        "image": ("/525713180_1792702425984125.webp", "Woman comfortably wearing the HALONAP 3D contoured sleep mask"),
+        "image": ("/images/life/halonap-lash-friendly-portrait.webp", "Woman wearing a pink HALONAP 3D sleep mask that leaves room for her lashes"),
         "sections": [
             ("Why flat masks and lash extensions don't mix", [
                 "A flat mask lies straight across the face, so the fabric touches your eyelids and lashes. With extensions, that contact can rub or bend the lashes while you move in your sleep.",
@@ -59,7 +59,7 @@ PAGES = [
             "Side sleepers ask a lot of a sleep mask. It has to stay in place when your head turns into the pillow, keep light out at the edges, and still feel comfortable pressed against one cheek.",
             "The HALONAP 3D Contoured Sleep Mask is side sleeper friendly, with soft memory foam padding and a slim, adjustable strap.",
         ],
-        "image": ("/784880718_1792700961537431.webp", "Woman relaxing on white bedding wearing a HALONAP sleep mask"),
+        "image": ("/images/life/halonap-pink-side-sleeper.webp", "Woman asleep on her side wearing a pink HALONAP sleep mask"),
         "sections": [
             ("What side sleepers need from a mask", [
                 "A soft, flexible body that gives a little when it meets the pillow, rather than a stiff frame that digs in.",
@@ -94,7 +94,7 @@ PAGES = [
             "Light finds its way in: early summer sunrises, streetlights through the curtains, a partner's phone, the cabin lights on a night flight.",
             "The HALONAP 3D Contoured Sleep Mask gives you 100% blackout wherever you rest. Its contoured shape sits around your eyes and nose, so light can't creep in at the edges.",
         ],
-        "image": ("/482886729_1792707803802142.webp", "HALONAP sleep mask in use at home"),
+        "image": ("/images/life/halonap-asleep-in-bed.webp", "Woman asleep in bed wearing a black HALONAP blackout sleep mask"),
         "sections": [
             ("Why the shape matters for blackout", [
                 "Flat masks often leave gaps around the nose and the sides of the face, where light leaks in.",
@@ -128,7 +128,7 @@ PAGES = [
             "Sleep masks aren't just for one kind of person. If you travel for work, sleep after a night shift, or share a room with an early riser, a good mask is one of the simplest things you can pack.",
             "The HALONAP 3D Contoured Sleep Mask is made for everyone. Black and Grey are the popular choices with men.",
         ],
-        "image": ("/109188748_1792705932118964.webp", "Six people resting while wearing HALONAP contoured sleep masks"),
+        "image": ("/images/life/halonap-black-side-sleeper.webp", "Man asleep on his side wearing a black HALONAP sleep mask"),
         "sections": [
             ("Built to fit", [
                 "The adjustable strap fits most head sizes, so you can set it secure without it feeling tight.",
@@ -161,7 +161,7 @@ PAGES = [
             "Good gifts don't have to be big. A well-made sleep mask is one of those small things people use every night, and rarely buy for themselves.",
             "The HALONAP 3D Contoured Sleep Mask comes in Black, Pink and Grey, with its own zip pouch, for under £15.",
         ],
-        "image": ("/3E85CA3F-DC85-4E9F-9428-36904E5947CE.webp", "HALONAP sleep masks in black, pink and grey"),
+        "image": ("/images/life/halonap-three-colours-in-hand-3x2.webp", "HALONAP sleep masks in black, pink and grey"),
         "sections": [
             ("Who it's a good gift for", [
                 "Frequent travellers who nap on trains and planes.",
@@ -197,7 +197,7 @@ PAGES = [
             "A 3D sleep mask works best when it sits in the right place. A minute spent getting the fit right means better blackout and more comfort all night.",
             "Here's how to put on, adjust and care for your HALONAP 3D Contoured Sleep Mask.",
         ],
-        "image": ("/images/sandal/IMG_6072.webp", "Close-up of the HALONAP adjustable sleep mask strap"),
+        "image": ("/images/life/halonap-strap-3x2.webp", "Adjustable blue strap and slider on the HALONAP sleep mask"),
         "sections": [
             ("How to put it on", [
                 "Loosen the strap first.",
@@ -234,7 +234,7 @@ PAGES = [
             "A sleep mask should feel like a small treat at the end of the day, not something that presses on your eyes or slips off at 3am.",
             "The HALONAP 3D Contoured Sleep Mask has soft eye pockets that leave room around your eyes and lashes, 100% blackout, and an adjustable strap that won't tug at your hair. Pink is the favourite, with Black and Grey too.",
         ],
-        "image": ("/747218312_1792707846627721.webp", "Woman in cream pyjamas resting in bed wearing a black HALONAP sleep mask"),
+        "image": ("/images/life/halonap-grey-side-sleeper.webp", "Woman asleep in a grey HALONAP sleep mask"),
         "sections": [
             ("Room for your eyes, lashes and make-up routine", [
                 "The 3D eye pockets sit away from your eyelids, so the mask doesn't rest on your lashes, lash extensions or a freshly moisturised eye area.",
@@ -268,7 +268,7 @@ PAGES = [
             "Cabin lights, early sunrises through hotel curtains, a bright train carriage: travel rarely gets the lighting right.",
             "The HALONAP 3D Contoured Sleep Mask gives 100% blackout wherever you are, and comes with a zip pouch so it stays clean in your bag.",
         ],
-        "image": ("/953111889_1792707769407169.webp", "Woman resting in a plane seat wearing a HALONAP sleep mask"),
+        "image": ("/images/life/halonap-plane-nap.webp", "Woman asleep by a plane window wearing a black HALONAP sleep mask"),
         "sections": [
             ("Why a contoured mask works better for travel", [
                 "Upright seats mean your head tips and turns. A contoured mask sits on your brow bone and cheekbones, so it keeps sealing out light as you move.",
@@ -300,7 +300,7 @@ PAGES = [
             "Many people give up on sleep masks for the same two reasons: a flat mask presses on their eyes, or it slides off in the night.",
             "The HALONAP 3D Contoured Sleep Mask is shaped to fix both. Its eye pockets sit away from your eyes, and the adjustable strap holds it in place.",
         ],
-        "image": ("/1003650561_1792707808992628.webp", "Smiling woman in bed adjusting a black HALONAP contoured sleep mask"),
+        "image": ("/images/life/halonap-waking-in-bed.webp", "Woman waking in bed wearing a black HALONAP 3D sleep mask"),
         "sections": [
             ("How a 3D mask keeps off your eyes", [
                 "A flat mask lies straight across your face, so the fabric rests on your eyelids. A 3D contoured mask has a raised, hollow pocket over each eye.",
@@ -332,7 +332,7 @@ PAGES = [
             "A sleep mask does one job: it keeps light away from your eyes. If light is what's keeping you awake or waking you early, that one job can make a real difference to how easily you switch off.",
             "Here's a straightforward look at what a mask can and can't do, and how to tell whether one is worth trying.",
         ],
-        "image": ("/901993694_1793279288119395.webp", "HALONAP sleep mask hanging on a bedside wall next to a bed"),
+        "image": ("/images/life/halonap-on-headboard.webp", "Black HALONAP sleep mask hanging from an oak headboard"),
         "sections": [
             ("What a sleep mask can help with", [
                 "Bright bedrooms: streetlights, summer sunrises, standby lights and phone screens.",
@@ -370,7 +370,7 @@ PAGES = [
             "There are hundreds of sleep masks on sale in the UK, from flat fabric masks to contoured, weighted and headphone masks. The right one is simply the one you'll keep wearing.",
             "These are the things worth checking before you buy.",
         ],
-        "image": ("/images/sandal/IMG_6071.webp", "Black HALONAP 3D contoured sleep mask with adjustable strap"),
+        "image": ("/images/life/halonap-logo-close-up-3x2.webp", "Close-up of the black HALONAP 3D contoured sleep mask"),
         "sections": [
             ("1. Flat or 3D contoured", [
                 "Flat masks are light and simple, but the fabric rests on your eyelids. Contoured (3D) masks have a hollow over each eye, so they don't touch your eyes or lashes, and they usually seal out light better around the nose.",
@@ -466,7 +466,7 @@ def page_html(page):
     }
     return f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf4e8">
 <title>{esc(page['title'])}</title><meta name="description" content="{esc(page['description'])}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="HALONAP"><meta property="og:locale" content="en_GB"><meta property="og:title" content="{esc(page['h1'])} | HALONAP"><meta property="og:description" content="{esc(page['description'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og-halonap-sleep-mask.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article"><meta property="og:site_name" content="HALONAP"><meta property="og:locale" content="en_GB"><meta property="og:title" content="{esc(page['h1'])} | HALONAP"><meta property="og:description" content="{esc(page['description'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/life/halonap-share-three-colours.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/halonap-o.svg"><link rel="icon" type="image/png" sizes="192x192" href="/halonap-o-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
 <style>{STYLE}</style>
