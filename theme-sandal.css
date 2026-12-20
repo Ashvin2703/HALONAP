@@ -1,0 +1,204 @@
+/* HALONAP sandal theme (Dec 2026 draft): navy #1B274A, sandal #E7D7BA, orange #F38C2B.
+   Loaded last. Layout stays in the other stylesheets; this file only sets colour, type and finish.
+   Orange never carries white text (2.4:1): use navy on orange (6:1). */
+:root{
+ --navy:#1b274a;--sandal:#e7d7ba;--orange:#f38c2b;
+ --page:#f0dcc0;--card:#fbf4e8;--line:#d9c5a1;--soft:#4c5470;
+ --display:'Outfit','DM Sans',Arial,sans-serif;--accent:'Newsreader',Georgia,serif;
+ --hn-orange:#f38c2b;--hn-orange-deep:#f38c2b;--hn-orange-press:#e07a18;--hn-navy:#1b274a;
+ --hn-ink:#1b274a;--hn-muted:#4c5470;--hn-line:#d9c5a1
+}
+body,.editorial-store{background:var(--page);color:var(--navy)}
+.editorial-store{--paper:var(--page)}
+::selection{background:var(--orange);color:var(--navy)}
+
+/* ---- Type: heavy rounded sans for headlines, serif italic for the quiet line under them ---- */
+.editorial-store :is(h1,h2,h3,.rest-hero-title,.contour-title,.gd-board-title,.wl-title){font-family:var(--display)!important;font-weight:700!important;letter-spacing:-.04em!important;font-style:normal}
+.editorial-store :is(.everyday>h2,.finish-section>h2,#reviews h2,.halonap-video-feature h2,#faq h2,.gd-board-title,.comfort-panel h2){font-size:clamp(36px,5vw,66px)!important;line-height:.98!important}
+.editorial-store :is(.benefit-track h3,.finish-track h3,.spec-grid h3,.spec-product h3){font-size:20px;letter-spacing:-.02em!important}
+.editorial-store .specifications>h2{font-size:clamp(32px,4vw,48px)}
+.editorial-store :is(.film-description,.contour-stage>p:last-child,.section-intro p,.comfort-panel p,.gd-board-sub,#shop .subtitle,.hn-showcase-intro p){font-family:var(--accent)!important;font-style:italic!important;font-weight:400!important;font-size:clamp(20px,2vw,27px)!important;line-height:1.25!important;letter-spacing:-.015em!important}
+.editorial-store :is(.eyebrow,.gd-eyebrow,.hn-shop-heading>span,.hn-gallery-label,.hn-product-kicker,.hn-story-copy>span,.hn-showcase-intro>span,.hn-compare>span,.hn-everyone>div>span,.hn-reviews-showcase>span,.hn-faq-showcase>span,.hn-for-everyone-kicker,.wl-kicker){font-family:'DM Sans',Arial,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.13em!important;text-transform:uppercase;color:var(--navy)!important}
+/* the orange full stop */
+.dot{color:var(--orange)!important;-webkit-text-fill-color:var(--orange)!important}
+
+/* ---- Buttons ---- */
+.editorial-store :is(a.hero-shop,a.mini-shop,#buyNow,#checkout),.hn-sticky-buy #hnStickyAdd,.gd-board-cta,.wl-submit,.hn-buybar-go{background:var(--orange)!important;color:var(--navy)!important;font-weight:700!important;border-color:var(--orange)!important}
+.editorial-store :is(a.hero-shop,a.mini-shop,#buyNow,#checkout):hover,.gd-board-cta:hover,.wl-submit:hover,.hn-buybar-go:hover{background:var(--hn-orange-press)!important;color:var(--navy)!important}
+.editorial-store #shop #addToBag{border:1.5px solid var(--navy);color:var(--navy);font-weight:700}
+.gd-bar .bf-bar-tag,.gd-pin-save,.gd-sticker,.gd-sticker .bf-sticker-top,.gd-sticker .bf-sticker-pct,.gd-sticker .bf-sticker-price{color:var(--navy)!important}
+
+/* ---- Header ---- */
+.editorial-store .header nav a,.editorial-store .header .bag,.editorial-store .header .nav-toggle{color:var(--navy)!important}
+.editorial-store .header .bag span,.editorial-store .header .header-contact-open{border-color:var(--navy)!important;color:var(--navy)!important}
+.editorial-store .header .header-contact-open:hover{background:var(--sandal)}
+@media(min-width:751px){
+ .editorial-store .header nav{border:1.5px solid var(--navy);border-radius:99px;padding:11px 26px;gap:clamp(18px,2.2vw,34px)!important}
+ .editorial-store .header nav a{font-size:12px!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase}
+ .editorial-store .header nav a:hover{color:var(--navy)!important;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:5px}
+}
+
+/* ---- Hero ---- */
+.rest-hero{background:var(--page)!important;color:var(--navy)}
+.rest-hero:after{display:none}
+.hero-motion{filter:none!important}
+.rest-hero .rest-hero-title{color:var(--navy);text-shadow:none!important;line-height:.92!important;letter-spacing:-.055em!important}
+.rest-hero .hero-product-name{font-family:'DM Sans',Arial,sans-serif;font-weight:700;letter-spacing:.14em!important;font-size:13px!important;color:var(--navy);margin-bottom:16px!important}
+.editorial-store .rest-hero-copy .hero-price{color:var(--navy);text-shadow:none;font:italic 400 clamp(21px,2vw,30px)/1.2 var(--accent)!important;letter-spacing:-.015em}
+@media(min-width:751px){
+ .editorial-store .rest-hero>.hero-motion{left:auto!important;right:max(2%,calc((100vw - 1380px)/2))!important;width:min(54%,760px)!important;object-fit:cover!important;object-position:50% 57%!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+ .editorial-store .rest-hero .rest-hero-copy{left:max(5%,calc((100vw - 1380px)/2))!important;right:auto!important;width:min(44%,600px)!important;top:27%!important;text-align:left!important}
+ .rest-hero .rest-hero-title{font-size:clamp(50px,6.5vw,104px)!important}
+ .editorial-store .rest-hero>a.hero-shop{left:max(5%,calc((100vw - 1380px)/2))!important;bottom:13%!important;width:auto!important;min-width:230px;padding:18px 34px!important;font-size:16px!important;transform:none!important;animation:none!important}
+ .editorial-store .rest-hero>a.hero-shop:hover{transform:translateY(-3px)!important}
+}
+@media(max-width:750px){
+ .rest-hero .rest-hero-copy{top:19%!important;text-align:left;left:24px!important;right:24px!important}
+ .rest-hero .rest-hero-title{font-size:clamp(50px,15vw,66px)!important}
+ .hero-motion{object-position:50% 100%!important}
+}
+
+/* ---- Sections ---- */
+.contour-title{color:var(--navy)}
+.contour-visual,.film-card,.comfort-panel,.benefit-track img,.halonap-video-feature video,.gd-pin-img{border-radius:28px!important}
+.comfort-panel{background:var(--sandal)!important}
+.comfort-panel>img{filter:none!important}
+.comfort-panel:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(27,39,74,.82));pointer-events:none}
+.comfort-panel>div{z-index:1}
+.comfort-panel h2,.comfort-panel p{color:var(--card)!important;text-shadow:none!important}
+.editorial-store .halonap-video-feature{background:var(--navy)!important}
+.editorial-store .halonap-video-feature :is(h2,.eyebrow){color:var(--card)!important}
+.editorial-store #details.specifications{background:var(--sandal)!important}
+.editorial-store .finish-track img{border-radius:28px;aspect-ratio:4/5}
+.editorial-store .finish-track a{text-align:left}
+.editorial-store .finish-track .finish-shop{font-weight:700;border-bottom:3px solid var(--orange)}
+.editorial-store :is(.benefit-track p,.spec-grid p,.spec-product p,.finish-track p){color:var(--soft)}
+
+/* Gift Duo board */
+.gd-board{background:var(--sandal)!important}
+.gd-board-title em{font-family:var(--accent)!important;font-style:italic!important;font-weight:500;color:var(--navy)!important;letter-spacing:-.03em}
+.gd-note{background:var(--card)}.gd-note-price{background:var(--navy)}.gd-note-price *{color:var(--card)!important}.gd-note-price .gd-note-big{color:var(--orange)!important}
+.gd-note-date{background:var(--orange)}.gd-note-date *{color:var(--navy)!important}
+.gd-tape{background:rgba(243,140,43,.55)}
+.gd-bar{background:var(--sandal)!important;border-bottom:0}
+.gd-bar :is(.gd-bar-duo,.bf-bar-cta,.bf-bar-count b){color:var(--navy)!important}
+.gd-bar .bf-bar-cta{border-bottom:2px solid var(--orange)}
+
+/* Reviews, FAQ, shop */
+.editorial-store .review-card,.faq-list details,.hn-faq-list details,#shop .hn-feature-list{background:var(--card)!important;border-color:transparent!important;box-shadow:0 8px 28px rgba(27,39,74,.06)!important}
+#faqSection,#faqSection #faq{background:var(--page)!important}
+#faqSection #faq .section-intro,#faqSection #faq .section-intro *:not(.dot),#faqSection #faq .faq-list,#faqSection #faq .faq-list *{color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important}
+.review-stars,.hn-ratings-stars{color:var(--orange)!important}
+#shop .hn-showcase h2,#shop .hn-for-everyone h2{font-family:var(--display)!important;font-weight:700!important}
+#shop :is(.hn-story,.hn-compare,.hn-reviews-showcase,.hn-for-everyone){background:var(--sandal)!important}
+#shop .hn-feature-text strong{font-family:var(--display);font-weight:600}
+#shop .hn-feature-ico{background:var(--page)!important;color:var(--navy)!important}
+body.shop-open #shop .product-layout,.account-card,.policy-card{background:var(--card)!important}
+.halonap-reference-footer::before{background:var(--page)!important}
+
+.editorial-store :is(#reviews,#faq,#faqSection) h2{font-weight:700!important}
+.editorial-store a.hero-shop{display:inline-flex!important;align-items:center;justify-content:center;line-height:1.2}
+
+/* Moving benefits strip under the hero */
+.hn-strip{overflow:hidden;background:var(--navy);color:var(--card);padding:17px 0}
+.hn-strip-track{display:flex;width:max-content;animation:hn-strip 38s linear infinite}
+.hn-strip:hover .hn-strip-track{animation-play-state:paused}
+.hn-strip span{display:flex;align-items:center;font:600 clamp(16px,1.5vw,21px)/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
+.hn-strip span:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--orange);margin:0 26px}
+@keyframes hn-strip{to{transform:translateX(-50%)}}
+
+/* Three orange burst strokes, the small accent from the mood board */
+.rest-hero-title{position:relative}
+.rest-hero-title:before{content:"";position:absolute;right:calc(100% + 4px);top:-.12em;width:.34em;height:.34em;background:var(--orange);
+ -webkit-mask:var(--burst) center/contain no-repeat;mask:var(--burst) center/contain no-repeat;
+ --burst:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23000' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M5 33l11 2M9 14l10 9M28 5l2 12'/%3E%3C/svg%3E")}
+
+/* Colour cards: label, then a round orange arrow */
+.editorial-store .finish-track a .finish-shop{display:flex;align-items:center;gap:5px;border:0!important;text-decoration:none;color:var(--navy)}
+.editorial-store .finish-track .finish-shop:after{content:"\2192";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--orange);color:var(--navy);font-size:16px;margin-left:8px;transition:transform .25s}
+.editorial-store .finish-track a:hover .finish-shop:after{transform:translateX(5px)}
+
+/* Photo cards lift softly on hover */
+@media(hover:hover){
+ .editorial-store :is(.benefit-track,.finish-track) img,.gd-pin-img{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}
+ .editorial-store :is(.benefit-track,.finish-track) :is(article,a,div):hover>img{transform:translateY(-6px);box-shadow:0 22px 44px rgba(27,39,74,.16)}
+}
+@media(prefers-reduced-motion:reduce){.hn-strip-track{animation:none}.editorial-store .finish-track .finish-shop:after{transition:none}}
+
+/* Contour clip fills a taller frame on wide screens so the whole mask is in view */
+.editorial-store .contour-stage .eyebrow{display:block;margin-bottom:22px}
+.faq-list .faq-more,.hn-faq-more{border-radius:20px}
+.hero-motion{filter:none!important}
+@media(max-width:750px){
+ .rest-hero-title:before{right:auto;left:100%;top:-.2em;transform:scaleX(-1)}
+ .rest-hero .rest-hero-title{width:max-content;max-width:100%!important;margin-inline:0!important}
+ .rest-hero .rest-hero-title{font-size:clamp(46px,14.4vw,64px)!important}
+ .hnx-bauble:nth-of-type(n+4){display:none}
+}
+
+/* New 16:9 studio scenes: show them whole, not as a thin slice */
+.editorial-store .contour-stage .contour-visual,.editorial-store .contour-stage .contour-visual video,.editorial-store .film-section .film-card,.editorial-store .film-section .film-card video{min-height:0!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important}
+.editorial-store .contour-stage .contour-visual video,.editorial-store .film-section .film-card video{object-position:center!important}
+.editorial-store .comfort-panel{height:clamp(460px,50vw,680px)!important}
+.editorial-store .comfort-panel>img{object-position:38% 30%!important}
+@media(max-width:750px){
+ .editorial-store .contour-stage .contour-visual,.editorial-store .contour-stage .contour-visual video,.editorial-store .film-section .film-card,.editorial-store .film-section .film-card video{aspect-ratio:1!important}
+ .editorial-store .contour-stage .contour-visual video{object-position:46% 50%!important}
+ .editorial-store .film-section .film-card video{object-position:52% 50%!important}
+ .editorial-store .comfort-panel{height:500px!important}
+ .editorial-store .comfort-panel>img{object-position:34% 50%!important}
+}
+
+.editorial-store .hn-faq-more,.hn-faq-more>summary{border-radius:20px!important}
+#contactOverlay .halonap-contact,.account-card{--hn-dialog-bg:#fbf4e8;background:#fbf4e8!important}
+/* Fairy lights hang just under the menu, so they never cross its words */
+.hnx-lights{top:72px}.hnx-bauble{top:74px}
+@media(max-width:750px){.hnx-lights{top:56px}.hnx-bauble{top:56px}}
+/* Italic accent words need their own breathing room in tight headlines */
+.wl-title em,#hn-cookie-panel h2 em{margin-right:.14em;letter-spacing:-.01em}
+/* Keep each paper note and its tape together in one column */
+.gd-note{display:inline-block!important;width:100%;box-sizing:border-box;margin-top:12px;-webkit-column-break-inside:avoid;break-inside:avoid}
+/* Hero backdrop takes the film's own tone so the video has no visible edge */
+@media(min-width:751px){.editorial-store .rest-hero{background:linear-gradient(90deg,var(--page),#f5e1c7 42%)!important}}
+@media(max-width:750px){.editorial-store .rest-hero{background:#f5e1c7!important}}
+/* Large phones and small tablets: the film sits in the lower part, clear of the headline */
+@media(min-width:481px) and (max-width:750px){
+ .editorial-store .rest-hero>.hero-motion{top:auto!important;bottom:0!important;left:50%!important;right:auto!important;width:min(100%,600px)!important;height:62%!important;transform:translateX(-50%)!important;object-fit:cover!important;object-position:50% 57%!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+}
+/* Shop Now always sits on the first screen, clear of the 10% tag */
+@media(max-width:750px){
+ .editorial-store .rest-hero{height:calc(100svh - 77px)!important;min-height:560px!important;max-height:980px!important}
+ .editorial-store .rest-hero>a.hero-shop{bottom:20px!important}
+}
+/* Portrait tablets: no tall empty hero */
+@media(min-width:751px) and (max-width:1100px) and (orientation:portrait){
+ .editorial-store .rest-hero{height:680px!important;min-height:0!important}
+}
+@media(min-width:751px) and (max-width:860px){.editorial-store .header nav a{white-space:nowrap}.editorial-store .header nav{gap:14px!important;padding-inline:16px!important}}
+/* Phones: slide the film down on shorter screens so the mask never touches the headline */
+@media(max-width:480px){.editorial-store .rest-hero>.hero-motion{translate:0 clamp(16px,calc(565px - 69svh),120px)}}
+@media(max-width:480px) and (max-height:700px){.hnx-bauble{display:none}}
+@media(max-width:480px) and (max-height:700px){
+ .gd-sticker,.bf-sticker{scale:.74;transform-origin:top right;translate:8px -8px}
+ .rest-hero .rest-hero-title{font-size:clamp(42px,13vw,50px)!important}
+ .editorial-store .rest-hero>.hero-motion{translate:0 clamp(16px,calc(566px - 69svh),104px)}
+}
+@media(max-width:350px){.editorial-store .header{padding:0 12px!important;gap:6px!important}.editorial-store .header .account-open{padding-inline:12px!important}}
+@media(max-width:350px){.editorial-store .header .logo{zoom:.84}.editorial-store .header .account-open{font-size:11px!important;padding-inline:9px!important;min-width:0!important}.editorial-store .header{gap:3px!important}}
+/* Hero film: feather all four edges so it melts into the page on every screen */
+.editorial-store .rest-hero>.hero-motion{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 92%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 92%,transparent)!important;-webkit-mask-composite:source-in;mask-composite:intersect}
+/* Payment marks: keep the Klarna and Onelink lettering inside their badges */
+.editorial-store .footer-payment .payment-klarna .klarna-logo{font-size:17px!important;min-height:0!important;width:auto!important;padding:8px 9px!important;line-height:1!important;border-radius:7px!important}
+.editorial-store .footer-payment .payment-onelink .onelink-symbol{flex:0 0 auto}
+@media(max-width:750px){.editorial-store .footer-payment .payment-klarna .klarna-logo{font-size:11px!important;padding:6px 6px!important;border-radius:5px!important}
+.editorial-store .footer-payment .payment-onelink{font-size:9.5px!important;gap:2px!important}.editorial-store .footer-payment .payment-onelink .onelink-symbol{width:11px!important;height:11px!important;font-size:8px!important}}
+
+/* Shop gallery: the animated slide sits exactly over its still picture. */
+.gallery-film{position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity .2s ease;background:#f0dcc0}
+.gallery-film.is-ready{opacity:1}
+.gallery-film[hidden],.gallery-film-toggle[hidden]{display:none!important}
+.gallery-film-toggle{position:absolute;z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.88);cursor:pointer;display:grid;place-items:center}
+.gallery-film-toggle::before{content:"";width:12px;height:14px;border:solid #1b274a;border-width:0 4px}
+.gallery-film-toggle.is-paused::before{width:0;height:0;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #1b274a;margin-left:3px}
+.gallery-film-toggle:focus-visible{outline:3px solid #f38c2b;outline-offset:2px}

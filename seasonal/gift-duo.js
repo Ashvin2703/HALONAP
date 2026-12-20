@@ -107,14 +107,14 @@
   pin('images/halonap-duo-christmas-eve.webp','Two friends on Christmas Eve, one asleep in a black HALONAP sleep mask','Christmas Eve, sorted 🤫','Black',true);
   pin('images/halonap-black-04-lifestyle.webp','Woman asleep in a black HALONAP sleep mask','for the light sleeper','Black',true);
   const priceNote=paper('gd-note-price',[el('span','gd-note-kicker','any 2 colours'),el('span','gd-note-big'),el('span','gd-note-small','free UK delivery')]);
-  pin('images/halonap-pink-02-float.webp','Pink HALONAP sleep mask on blush satin','Pink · the softest shade','Pink');
+  pin('images/sandal/halonap-pink-02-float.webp','Pink HALONAP sleep mask on sandal satin','Pink · the softest shade','Pink');
   pin('images/halonap-grey-05-lifestyle.webp','Woman asleep in a grey HALONAP sleep mask','Grey · quiet simplicity','Grey',true);
   paper('gd-note-list',[el('span','gd-note-kicker','gift it to'),...['her 🤍','him','the frequent flyer ✈︎','the night-shift hero','yourself, honestly'].map(t=>el('span','gd-note-line',t))]);
-  pin('images/halonap-all-colours.webp','HALONAP sleep masks in black, grey and pink','mix any two',null);
-  pin('images/halonap-pink-04-strap.webp','Close-up of the pink mask eye cups and strap','3D eye cups, no pressure','Pink',true);
+  pin('images/sandal/halonap-all-colours.webp','HALONAP sleep masks in black, grey and pink','mix any two',null);
+  pin('images/sandal/halonap-pink-04-strap.webp','Close-up of the pink mask eye cups and strap','3D eye cups, no pressure','Pink',true);
   boardDeadline=paper('gd-note-date',[el('span','gd-note-kicker','for Christmas'),el('span','gd-note-line gd-deadline')]).querySelector('.gd-deadline');
   pin('images/halonap-pink-05-lifestyle.webp','Woman asleep in a pink HALONAP sleep mask','for the lie-in','Pink');
-  pin('images/IMG_6071.webp','Close-up of the HALONAP logo on the black mask','stocking-filler sized','Black');
+  pin('images/sandal/mask-orange-cushion-tall.webp','Black HALONAP sleep mask on an orange velvet cushion','stocking-filler sized','Black');
   sec.append(grid);
   shop.before(sec);
   boardPrice.dataset.ready='1';

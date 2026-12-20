@@ -197,7 +197,7 @@ PAGES = [
             "A 3D sleep mask works best when it sits in the right place. A minute spent getting the fit right means better blackout and more comfort all night.",
             "Here's how to put on, adjust and care for your HALONAP 3D Contoured Sleep Mask.",
         ],
-        "image": ("/images/IMG_6072.webp", "Close-up of the HALONAP adjustable sleep mask strap"),
+        "image": ("/images/sandal/IMG_6072.webp", "Close-up of the HALONAP adjustable sleep mask strap"),
         "sections": [
             ("How to put it on", [
                 "Loosen the strap first.",
@@ -370,7 +370,7 @@ PAGES = [
             "There are hundreds of sleep masks on sale in the UK, from flat fabric masks to contoured, weighted and headphone masks. The right one is simply the one you'll keep wearing.",
             "These are the things worth checking before you buy.",
         ],
-        "image": ("/images/IMG_6071.webp", "Black HALONAP 3D contoured sleep mask with adjustable strap"),
+        "image": ("/images/sandal/IMG_6071.webp", "Black HALONAP 3D contoured sleep mask with adjustable strap"),
         "sections": [
             ("1. Flat or 3D contoured", [
                 "Flat masks are light and simple, but the fabric rests on your eyelids. Contoured (3D) masks have a hollow over each eye, so they don't touch your eyes or lashes, and they usually seal out light better around the nose.",
@@ -401,24 +401,24 @@ PAGES = [
     },
 ]
 
-STYLE = """*{box-sizing:border-box}body{margin:0;background:#fffaf7;color:#34282b;font:16px/1.8 'DM Sans',system-ui,-apple-system,sans-serif}a{color:#82435e}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(24px,calc((100vw - 1040px)/2));background:#fffaf7;border-bottom:1px solid #f0e4e2;position:sticky;top:0;z-index:2}
-.logo{font:500 30px 'Playfair Display',Georgia,serif;letter-spacing:-1.5px;color:#34282b;text-decoration:none}.logo span{color:#c99a2e}
-.shop{display:inline-flex;align-items:center;min-height:44px;padding:10px 24px;border-radius:99px;background:#34282b;color:#fff;text-decoration:none;font-size:14px;font-weight:500}.shop:hover{background:#ad7082}
+STYLE = """*{box-sizing:border-box}body{margin:0;background:#f0dcc0;color:#1b274a;font:16px/1.8 'DM Sans',system-ui,-apple-system,sans-serif}a{color:#1b274a}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(24px,calc((100vw - 1040px)/2));background:#f0dcc0;border-bottom:1.5px solid #1b274a;position:sticky;top:0;z-index:2}
+.logo{font:700 30px 'Outfit','DM Sans',Arial,sans-serif;letter-spacing:-1.5px;color:#1b274a;text-decoration:none}.logo span{color:#f38c2b}
+.shop{display:inline-flex;align-items:center;min-height:44px;padding:10px 24px;border-radius:99px;background:#f38c2b;color:#1b274a;text-decoration:none;font-size:14px;font-weight:700}.shop:hover{background:#e07a18}
 main{max-width:820px;margin:0 auto;padding:28px 24px 70px}
-.crumbs{font-size:13px;color:#8a777c;margin:0 0 26px}.crumbs a{color:#8a777c}
-.eyebrow{font-size:11px;letter-spacing:.22em;color:#aa7381;font-weight:700;margin:0}
-h1{font:400 clamp(36px,6vw,58px)/1.1 'Playfair Display',Georgia,serif;letter-spacing:-.03em;margin:12px 0 22px}
-h2{font:400 clamp(26px,3.5vw,34px)/1.25 'Playfair Display',Georgia,serif;margin:2.1em 0 .5em;color:#4a3338}
-.lead p{font-size:18px;color:#5b4a4f}
-figure{margin:32px 0;border-radius:18px;overflow:hidden;background:#f3e2e3}figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.crumbs{font-size:13px;color:#4c5470;margin:0 0 26px}.crumbs a{color:#4c5470}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:#1b274a;font-weight:700;margin:0}
+h1{font:700 clamp(36px,6vw,58px)/1.1 'Outfit','DM Sans',Arial,sans-serif;letter-spacing:-.03em;margin:12px 0 22px}
+h2{font:700 clamp(26px,3.5vw,34px)/1.25 'Outfit','DM Sans',Arial,sans-serif;margin:2.1em 0 .5em;color:#1b274a}
+.lead p{font-size:18px;color:#1b274a}
+figure{margin:32px 0;border-radius:18px;overflow:hidden;background:#e7d7ba}figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 ul{padding-left:1.2em}li{margin:.35em 0}
-.product{margin:44px 0;padding:28px 30px;border-radius:18px;background:#f7e7e8}.product h2{margin-top:0}.product ul{margin:0 0 22px}
-details{border-bottom:1px solid #ecdcdc;padding:14px 0}summary{cursor:pointer;font-weight:600}details p{margin:.6em 0 0;color:#5b4a4f}
-.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;list-style:none}.related a{display:block;padding:14px 18px;border:1px solid #ecdcdc;border-radius:12px;text-decoration:none;color:#34282b;background:#fff}.related a:hover{border-color:#ad7082}
-.updated{font-size:13px;color:#8a777c;margin-top:36px}
-footer{background:#35282d;color:#e0c6cb;padding:30px max(24px,calc((100vw - 1040px)/2));font-size:13px}footer a{color:#f9e6e9;margin-right:18px;display:inline-block}
-@media(max-width:600px){.logo{font-size:25px}.shop{padding:8px 18px}.product{padding:22px}}"""
+.product{margin:44px 0;padding:28px 30px;border-radius:18px;background:#e7d7ba}.product h2{margin-top:0}.product ul{margin:0 0 22px}
+details{border-bottom:1px solid #e7d7ba;padding:14px 0}summary{cursor:pointer;font-weight:600}details p{margin:.6em 0 0;color:#1b274a}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;list-style:none}.related a{display:block;padding:14px 18px;border:1px solid #e7d7ba;border-radius:12px;text-decoration:none;color:#1b274a;font-weight:600;background:#fbf4e8}.related a:hover{border-color:#4c5470}
+.updated{font-size:13px;color:#4c5470;margin-top:36px}
+footer{background:#1b274a;color:#e7d7ba;padding:30px max(24px,calc((100vw - 1040px)/2));font-size:13px}footer a{color:#e7d7ba;margin-right:18px;display:inline-block}
+@media(max-width:600px){.logo{font-size:25px}.shop{padding:8px 18px}.product{padding:22px}}a{text-decoration-color:#f38c2b;text-underline-offset:3px}.logo span{color:#f1bd2c}details{border-color:#d9c5a1}figure{border-radius:28px}.product{border-radius:28px}"""
 
 FOOTER = ('<footer><nav><a href="/">Shop</a><a href="/delivery.html">Delivery</a><a href="/returns.html">Returns</a>'
           '<a href="/warranty.html">Warranty</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>'
@@ -464,11 +464,11 @@ def page_html(page):
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in page["faqs"]]},
         ],
     }
-    return f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf7">
+    return f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf4e8">
 <title>{esc(page['title'])}</title><meta name="description" content="{esc(page['description'])}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="HALONAP"><meta property="og:locale" content="en_GB"><meta property="og:title" content="{esc(page['h1'])} | HALONAP"><meta property="og:description" content="{esc(page['description'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og-halonap-sleep-mask.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/halonap-o.svg"><link rel="icon" type="image/png" sizes="192x192" href="/halonap-o-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
 <style>{STYLE}</style>
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False, separators=(",", ":"))}</script></head>
 <body><header><a class="logo" href="/" aria-label="HALONAP home">Hal<span>o</span>nap</a><a class="shop" href="/#shop">Shop now</a></header>

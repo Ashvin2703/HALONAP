@@ -1,9 +1,9 @@
 /* HALONAP Christmas 2026 Gift Duo, soft "Pinterest moodboard" look: blush, cream, rounded pins and paper notes.
    The bar and hero sticker reuse the layout of the .bf-* styles in black-friday.css and recolour them here. */
-:root{--gd-blush:#fdeee6;--gd-rose:#f6c9b1;--gd-cream:#fffaf7;--gd-ink:#101b4b;--gd-wine:#b33a06;--gd-muted:#58617e}
+:root{--gd-blush:#f0dcc0;--gd-rose:#e7d7ba;--gd-cream:#fbf4e8;--gd-ink:#1b274a;--gd-wine:#8f4206;--gd-muted:#4c5470}
 
 /* 1. Top bar: blush instead of black */
-.gd-bar{background:linear-gradient(90deg,#f3dcd7,#f9ece8 50%,#f3dcd7);color:var(--gd-ink);border-bottom:1px solid var(--gd-rose)}
+.gd-bar{background:linear-gradient(90deg,#e7d7ba,#f0dcc0 50%,#e7d7ba);color:var(--gd-ink);border-bottom:1px solid var(--gd-rose)}
 .gd-bar::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%)}
 .gd-bar .bf-bar-tag{background:var(--gd-wine);color:#fff;animation:none}
 .gd-bar-duo{color:var(--gd-wine);font-weight:600}
@@ -14,7 +14,7 @@
 /* 2. Hero sticker: a cream gift tag */
 .gd-sticker{background:var(--gd-cream);color:var(--gd-ink);box-shadow:0 14px 30px rgba(16,27,75,.22),inset 0 0 0 2px var(--gd-rose),inset 0 0 0 7px var(--gd-cream),inset 0 0 0 8px rgba(204,66,7,.35)}
 .gd-sticker .bf-sticker-top{color:var(--gd-wine)}
-.gd-sticker .bf-sticker-pct{color:var(--gd-ink);font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,26px)}
+.gd-sticker .bf-sticker-pct{color:var(--gd-ink);font-family:'Outfit','DM Sans',Arial,sans-serif;font-style:italic;font-size:clamp(20px,2.4vw,26px)}
 .gd-sticker .bf-sticker-price{color:var(--gd-wine);font-size:clamp(15px,1.6vw,18px)}
 
 /* 3. Price note and bag note */
@@ -24,10 +24,10 @@
 .gd-cart-note.gd-applied{color:#2f6b3a}
 
 /* 4. Moodboard section */
-.gd-board{background:radial-gradient(ellipse at top,#fdf3f0,var(--gd-cream) 60%);padding:clamp(48px,7vw,96px) 5%;color:var(--gd-ink)}
+.gd-board{background:radial-gradient(ellipse at top,#f0dcc0,var(--gd-cream) 60%);padding:clamp(48px,7vw,96px) 5%;color:var(--gd-ink)}
 .gd-board-head{max-width:640px;margin:0 auto clamp(28px,4vw,48px);text-align:center}
 .gd-eyebrow{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gd-wine)}
-.gd-board-title{margin:0 0 14px;font:500 clamp(34px,5vw,58px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.01em}
+.gd-board-title{margin:0 0 14px;font:700 clamp(34px,5vw,58px)/1.05 'Outfit','DM Sans',Arial,sans-serif;letter-spacing:-.01em}
 .gd-board-title em{font-style:italic;color:var(--gd-wine)}
 .gd-board-sub{margin:0 0 22px;color:var(--gd-muted);font-size:16px}
 .gd-board-cta{display:inline-block;padding:14px 28px;border-radius:99px;background:var(--gd-ink);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,background .2s}
@@ -45,15 +45,15 @@
 .gd-pin-cap{display:block;padding:8px 4px 0;font-size:13.5px;font-weight:600;color:var(--gd-ink)}
 
 /* Paper notes with a strip of washi tape */
-.gd-note{position:relative;padding:30px 22px 24px;border-radius:6px;background:#fffaf3;box-shadow:0 10px 24px rgba(16,27,75,.10),0 1px 0 rgba(16,27,75,.06);text-align:center;transform:rotate(-1.4deg)}
+.gd-note{position:relative;padding:30px 22px 24px;border-radius:6px;background:#fbf4e8;box-shadow:0 10px 24px rgba(16,27,75,.10),0 1px 0 rgba(16,27,75,.06);text-align:center;transform:rotate(-1.4deg)}
 .gd-note:nth-child(even){transform:rotate(1.2deg)}
 .gd-tape{position:absolute;top:-10px;left:50%;width:88px;height:22px;margin-left:-44px;background:rgba(233,195,189,.75);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .gd-note-kicker{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gd-muted)}
-.gd-note-big{display:block;font:italic 600 clamp(40px,4.4vw,54px)/1.05 'Playfair Display',Georgia,serif;color:var(--gd-wine)}
+.gd-note-big{display:block;font:italic 500 clamp(40px,4.4vw,54px)/1.05 'Newsreader',Georgia,serif;color:var(--gd-wine)}
 .gd-note-small{display:block;margin-top:6px;font-size:14px;color:var(--gd-ink)}
 .gd-note-price{background:var(--gd-blush)}
-.gd-note-line{display:block;font:italic 500 19px/1.6 'Playfair Display',Georgia,serif;color:var(--gd-ink)}
-.gd-note-date{background:#fdf3ec}
+.gd-note-line{display:block;font:italic 500 19px/1.6 'Newsreader',Georgia,serif;color:var(--gd-ink)}
+.gd-note-date{background:#f0dcc0}
 .gd-note-date .gd-note-line{font-size:17px;line-height:1.45}
 
 @media (max-width:600px){

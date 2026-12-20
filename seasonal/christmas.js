@@ -111,7 +111,7 @@
     svg.append(wire); lights.append(svg); layer.append(lights);
 
     // Baubles: [left %, thread length, size, kind, sway seconds, desktop only]
-    [[5, 70, 40, 'champagne', 6.5, true], [10, 128, 52, 'gold', 7.4, false], [86, 100, 48, 'midnight', 8.1, false], [93, 58, 36, 'gold', 6.9, true]]
+    [[4, 34, 34, 'champagne', 6.5, true], [47, 44, 42, 'gold', 7.4, false], [55, 22, 34, 'midnight', 8.1, false], [78, 24, 34, 'gold', 6.9, true]]
       .forEach(([left, len, size, kind, dur, desktop], i) => {
         const b = el('div', 'hnx-bauble');
         b.style.left = `calc(${left}% - ${size / 2}px)`;

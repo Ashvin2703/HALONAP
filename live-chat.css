@@ -1,5 +1,5 @@
 /* HALONAP Support chat (inside "How can we help?"). Black, warm cream and gold, matching halonap.com. */
-.lc{--lc-ink:#101b4b;--lc-text:#2b2b28;--lc-muted:#77756e;--lc-line:#ebe8e1;--lc-cream:#faf8f4;--lc-gold:#e34a08;--lc-gold-soft:#fdeee6;
+.lc{--lc-ink:#1b274a;--lc-text:#1b274a;--lc-muted:#4c5470;--lc-line:#e7d7ba;--lc-cream:#fbf4e8;--lc-gold:#f38c2b;--lc-gold-soft:#f0dcc0;
  display:flex;flex-direction:column;min-height:0;height:min(600px,70vh);border:1px solid var(--lc-line);border-radius:22px;background:#fff;overflow:hidden;
  box-shadow:0 1px 2px rgba(20,20,20,.04),0 18px 48px rgba(20,20,20,.10);text-align:left;font-size:14.5px;line-height:1.5;color:var(--lc-text)}
 
@@ -7,16 +7,16 @@
 .lc-head{display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;background:var(--lc-ink);color:#fff}
 .lc-title{display:grid;gap:1px;min-width:0;flex:1}
 .lc-title strong{font-size:15.5px;font-weight:700;letter-spacing:.01em}
-.lc-sub{display:flex;align-items:center;gap:7px;font-size:12px;color:#c9c6bd}
+.lc-sub{display:flex;align-items:center;gap:7px;font-size:12px;color:#e7d7ba}
 .lc-dot{width:8px;height:8px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 0 rgba(60,207,110,.6);animation:lc-live 2s infinite;flex:none}
 .lc[data-status="waiting"] .lc-dot{background:var(--lc-gold);animation:lc-live-gold 1.2s infinite}
-.lc[data-status="closed"] .lc-dot{background:#888;animation:none}
+.lc[data-status="closed"] .lc-dot{background:#4c5470;animation:none}
 .lc-head-btn{border:1px solid rgba(255,255,255,.28);background:none;color:#fff;border-radius:99px;padding:6px 12px;font:600 12px/1 inherit;cursor:pointer}
 .lc-head-btn:hover{background:rgba(255,255,255,.1)}
 .lc-head-btn[hidden]{display:none}
 
 /* avatars */
-.lc-avatar{display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;font:700 13px/1 Georgia,serif}
+.lc-avatar{display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;font:700 13px/1 'Outfit','DM Sans',Arial,sans-serif}
 .lc-avatar-brand{background:#fff;color:#fff;box-shadow:none}
 .lc-head .lc-avatar{width:38px;height:38px;font-size:16px;background:#fff}
 .lc-avatar-agent{background:var(--lc-gold);color:var(--lc-ink);font-family:inherit}
@@ -30,9 +30,9 @@
 .lc-name{font-size:11.5px;font-weight:600;color:var(--lc-muted);padding:0 4px}
 .lc-msg p{margin:0;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .lc-msg p a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600}
-.lc-time{font-size:10.5px;color:#a19e95;padding:0 4px}
+.lc-time{font-size:10.5px;color:#4c5470;padding:0 4px}
 .lc-bot p{background:#fff;border:1px solid var(--lc-line);border-bottom-left-radius:6px}
-.lc-agent p{background:var(--lc-gold-soft);border:1px solid #ecd9a8;border-bottom-left-radius:6px}
+.lc-agent p{background:var(--lc-gold-soft);border:1px solid #e7d7ba;border-bottom-left-radius:6px}
 .lc-customer{align-self:flex-end;flex-direction:row-reverse}
 .lc-customer .lc-col{justify-items:end}
 .lc-customer p{background:var(--lc-ink);color:#fff;border-bottom-right-radius:6px}
@@ -40,21 +40,21 @@
 .lc-sending{opacity:.6}
 .lc-failed p{background:#9a2c1f}
 .lc-system{align-self:center;max-width:100%}
-.lc-system p{padding:5px 12px;border-radius:99px;background:#f0ede6;color:var(--lc-muted);font-size:12px;text-align:center}
+.lc-system p{padding:5px 12px;border-radius:99px;background:#f0dcc0;color:var(--lc-muted);font-size:12px;text-align:center}
 .lc-typing-row{align-items:center}
 .lc-typing{display:flex;gap:4px;padding:13px 15px;background:#fff;border:1px solid var(--lc-line);border-radius:18px;border-bottom-left-radius:6px}
-.lc-typing span{width:6px;height:6px;border-radius:50%;background:#b5b1a8;animation:lc-bounce 1s infinite}
+.lc-typing span{width:6px;height:6px;border-radius:50%;background:#b9a988;animation:lc-bounce 1s infinite}
 .lc-typing span:nth-child(2){animation-delay:.15s}.lc-typing span:nth-child(3){animation-delay:.3s}
 
 /* welcome */
 .lc-welcome{display:grid;justify-items:center;text-align:center;gap:6px;padding:10px 4px 4px;animation:lc-in .3s ease-out}
 .lc-welcome .lc-avatar{width:48px;height:48px;font-size:20px;margin-bottom:4px}
-.lc-welcome-title{margin:0;font:600 21px/1.25 Georgia,serif;color:var(--lc-ink)}
+.lc-welcome-title{margin:0;font:700 21px/1.25 'Outfit','DM Sans',Arial,sans-serif;color:var(--lc-ink)}
 .lc-welcome-sub{margin:0 0 10px;max-width:340px;color:var(--lc-muted);font-size:13.5px}
 .lc-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .lc-topic{display:flex;align-items:center;gap:10px;padding:12px 12px;border:1px solid var(--lc-line);border-radius:14px;background:#fff;color:var(--lc-ink);font:600 13.5px/1.2 inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
-.lc-topic:hover{border-color:#cfc6b2;box-shadow:0 6px 16px rgba(20,20,20,.06);transform:translateY(-1px)}
-.lc-topic .lc-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--lc-gold-soft);color:#9a6f1c;flex:none}
+.lc-topic:hover{border-color:#e7d7ba;box-shadow:0 6px 16px rgba(20,20,20,.06);transform:translateY(-1px)}
+.lc-topic .lc-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--lc-gold-soft);color:#8f4206;flex:none}
 .lc-topic-person{background:var(--lc-ink);color:#fff;border-color:var(--lc-ink)}
 .lc-topic-person .lc-ico{background:rgba(255,255,255,.12);color:var(--lc-gold)}
 .lc-topic-person:hover{border-color:var(--lc-ink)}
@@ -63,14 +63,14 @@
 /* suggestions */
 .lc-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px 2px;background:#fff;border-top:1px solid var(--lc-line)}
 .lc-chips:empty{display:none}
-.lc-chips-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a19e95;margin-right:2px}
+.lc-chips-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4c5470;margin-right:2px}
 .lc-chip{border:1px solid var(--lc-line);background:#fff;color:var(--lc-ink);border-radius:99px;padding:6px 12px;font:500 12.5px/1.3 inherit;cursor:pointer;transition:background .15s,border-color .15s}
-.lc-chip:hover{background:var(--lc-cream);border-color:#cfc6b2}
+.lc-chip:hover{background:var(--lc-cream);border-color:#e7d7ba}
 .lc-chip-person{background:var(--lc-ink);color:#fff;border-color:var(--lc-ink)}
-.lc-chip-person:hover{background:#333;color:#fff}
+.lc-chip-person:hover{background:#1b274a;color:#fff}
 
 /* composer */
-.lc-input{display:flex;align-items:center;gap:8px;margin:10px 12px 0;padding:5px 5px 5px 16px;border:1px solid #dcd7cc;border-radius:99px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.lc-input{display:flex;align-items:center;gap:8px;margin:10px 12px 0;padding:5px 5px 5px 16px;border:1px solid #e7d7ba;border-radius:99px;background:#fff;transition:border-color .15s,box-shadow .15s}
 .lc-input:focus-within{border-color:var(--lc-ink);box-shadow:0 0 0 3px rgba(20,20,20,.06)}
 .lc-input[hidden]{display:none}
 .lc-input input{flex:1;min-width:0;border:0;outline:0;padding:8px 0;font:inherit;font-size:14.5px;background:none;color:var(--lc-text)}
@@ -79,15 +79,15 @@
 .lc-send svg{width:18px;height:18px}
 .lc-foot{display:flex;justify-content:center;padding:8px 12px 0;background:#fff}
 .lc-foot:empty{display:none}
-.lc-legal{margin:0;padding:8px 12px 12px;text-align:center;font-size:11px;color:#a19e95;background:#fff}
-.lc-legal a,.lc-link{color:#77756e;text-decoration:underline;text-underline-offset:2px}
+.lc-legal{margin:0;padding:8px 12px 12px;text-align:center;font-size:11px;color:#4c5470;background:#fff}
+.lc-legal a,.lc-link{color:#4c5470;text-decoration:underline;text-underline-offset:2px}
 .lc-link{border:0;background:none;padding:0;font:inherit;cursor:pointer}
 
 /* talk to a person card */
 .lc-card{display:grid;gap:9px;padding:18px;border:1px solid var(--lc-line);border-radius:18px;background:#fff;box-shadow:0 10px 26px rgba(20,20,20,.06);animation:lc-in .25s ease-out}
-.lc-card-title{margin:0;font:600 17px/1.3 Georgia,serif;color:var(--lc-ink)}
+.lc-card-title{margin:0;font:700 17px/1.3 'Outfit','DM Sans',Arial,sans-serif;color:var(--lc-ink)}
 .lc-card-sub{margin:0 0 4px;color:var(--lc-muted);font-size:13px}
-.lc-card input,.lc-card select{border:1px solid #dcd7cc;border-radius:12px;padding:11px 13px;font:inherit;background:#fff;color:var(--lc-text)}
+.lc-card input,.lc-card select{border:1px solid #e7d7ba;border-radius:12px;padding:11px 13px;font:inherit;background:#fff;color:var(--lc-text)}
 .lc-card input:focus,.lc-card select:focus{outline:0;border-color:var(--lc-ink);box-shadow:0 0 0 3px rgba(20,20,20,.06)}
 .lc-go{border:0;border-radius:99px;background:var(--lc-ink);color:#fff;padding:12px 20px;font:700 14px/1 inherit;cursor:pointer}
 .lc-go:disabled{opacity:.6}
@@ -122,7 +122,7 @@
 @media(prefers-reduced-motion:reduce){.lc *,.lc{animation:none!important;transition:none!important}}
 
 /* HALONAP gold "o" avatar (same mark as the logo) */
-.lc-o{display:block;width:46%;height:46%;border-radius:50%;border:2.5px solid #d4a200;box-sizing:border-box}
+.lc-o{display:block;width:46%;height:46%;border-radius:50%;border:2.5px solid #f38c2b;box-sizing:border-box}
 .lc-head .lc-o{border-width:3px}
 .lc-welcome .lc-o{border-width:3.5px}
 
@@ -134,20 +134,20 @@
 /* Talk to our team */
 .lc-connect{gap:14px;padding:20px}
 .lc-connect-head{display:flex;gap:12px;align-items:flex-start}
-.lc-connect-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--lc-gold-soft);color:#9a6f1c;flex:none}
+.lc-connect-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--lc-gold-soft);color:#8f4206;flex:none}
 .lc-connect-icon .lc-ico svg,.lc-connect-icon svg{width:20px;height:20px}
 .lc-connect .lc-card-title{font-size:18px;margin-bottom:2px}
 .lc-connect .lc-card-sub{margin:0;line-height:1.45}
 .lc-field{display:grid;gap:6px}
 .lc-label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--lc-ink)}
-.lc-optional{font-weight:500;color:#a19e95;font-size:11.5px}
-.lc-hint{font-size:11.5px;color:#a19e95}
-.lc-connect input{width:100%;box-sizing:border-box;border:1px solid #dcd7cc;border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--lc-text);transition:border-color .15s,box-shadow .15s}
-.lc-connect input::placeholder{color:#b3afa6}
+.lc-optional{font-weight:500;color:#4c5470;font-size:11.5px}
+.lc-hint{font-size:11.5px;color:#4c5470}
+.lc-connect input{width:100%;box-sizing:border-box;border:1px solid #e7d7ba;border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--lc-text);transition:border-color .15s,box-shadow .15s}
+.lc-connect input::placeholder{color:#4c5470}
 .lc-connect input:focus{outline:none;border-color:var(--lc-ink);box-shadow:0 0 0 3px rgba(20,20,20,.07)}
 .lc-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.lc-pill{border:1px solid #dcd7cc;background:#fff;color:var(--lc-text);border-radius:10px;padding:10px 10px;font:500 13px/1.25 inherit;cursor:pointer;text-align:center;transition:background .15s,border-color .15s,color .15s}
-.lc-pill:hover{border-color:#b9b2a4}
+.lc-pill{border:1px solid #e7d7ba;background:#fff;color:var(--lc-text);border-radius:10px;padding:10px 10px;font:500 13px/1.25 inherit;cursor:pointer;text-align:center;transition:background .15s,border-color .15s,color .15s}
+.lc-pill:hover{border-color:#4c5470}
 .lc-pill.on{background:var(--lc-ink);border-color:var(--lc-ink);color:#fff}
 .lc-go-call{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 20px;font-size:14.5px;margin-top:2px;box-shadow:0 8px 20px rgba(20,20,20,.18);transition:transform .15s,box-shadow .15s}
 .lc-go-call:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(20,20,20,.22)}
@@ -155,8 +155,8 @@
 .lc-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:600;color:var(--lc-muted)}
 .lc-back:hover{color:var(--lc-ink)}
 .lc-back svg{width:15px;height:15px}
-.lc-connect-note{margin:0;text-align:center;font-size:11px;color:#a19e95}
-.lc-connect-note a{color:#77756e}
+.lc-connect-note{margin:0;text-align:center;font-size:11px;color:#4c5470}
+.lc-connect-note a{color:#4c5470}
 
 /* team offline (outside 8am-10pm UK): amber dot, assistant still online */
-.lc[data-team="off"][data-status="bot"] .lc-dot{background:#e0a43a;animation:none}
+.lc[data-team="off"][data-status="bot"] .lc-dot{background:#f38c2b;animation:none}

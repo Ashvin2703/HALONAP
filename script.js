@@ -40,7 +40,7 @@ const SHOP = {
 let quantity = 1;
 let cartQuantity = 0;
 let selectedColour = "Black";
-const variantPhotos = {Grey:["images/halonap-grey-01-podium.webp","images/halonap-grey-02-float.webp","images/halonap-grey-07-total-darkness.webp","images/halonap-grey-03-inside.webp","images/halonap-grey-08-eye-cups.webp","images/halonap-grey-04-strap.webp","images/halonap-grey-09-one-size.webp","images/halonap-grey-05-lifestyle.webp","images/halonap-grey-10-sleep-anywhere.webp","images/halonap-grey-06-main-white.webp"],Pink:["images/halonap-pink-01-podium.webp","images/halonap-pink-02-float.webp","images/halonap-pink-07-total-darkness.webp","images/halonap-pink-03-inside.webp","images/halonap-pink-08-eye-cups.webp","images/halonap-pink-04-strap.webp","images/halonap-pink-09-one-size.webp","images/halonap-pink-05-lifestyle.webp","images/halonap-pink-10-sleep-anywhere.webp","images/halonap-pink-06-main-white.webp"],Black:["images/halonap-black-01-podium.webp","images/halonap-black-02-float.webp","images/halonap-black-06-total-darkness.webp","images/halonap-black-07-shape.webp","images/halonap-black-03-strap.webp","images/halonap-black-08-one-size.webp","images/halonap-black-04-lifestyle.webp","images/halonap-black-09-sleep-anywhere.webp","images/halonap-black-05-main-white.webp"]};
+const variantPhotos = {Grey:["images/shop/halonap-grey-01-cushion.webp","images/shop/halonap-grey-02-night.webp","images/shop/halonap-grey-03-product-film.webp","images/shop/halonap-grey-04-cups.webp","images/shop/halonap-grey-05-shape.webp","images/shop/halonap-grey-06-strap.webp","images/shop/halonap-grey-07-sleep.webp","images/shop/halonap-grey-08-blanket.webp","images/shop/halonap-grey-09-macro.webp"],Pink:["images/shop/halonap-pink-01-cushion.webp","images/shop/halonap-pink-02-night.webp","images/shop/halonap-pink-03-product-film.webp","images/shop/halonap-pink-04-cups.webp","images/shop/halonap-pink-05-shape.webp","images/shop/halonap-pink-06-strap.webp","images/shop/halonap-pink-07-sleep.webp","images/shop/halonap-pink-08-blanket.webp","images/shop/halonap-pink-09-macro.webp"],Black:["images/shop/halonap-black-01-cushion.webp","images/shop/halonap-black-02-night.webp","images/shop/halonap-black-03-product-film.webp","images/shop/halonap-black-04-cups.webp","images/shop/halonap-black-05-shape.webp","images/shop/halonap-black-06-strap.webp","images/shop/halonap-black-07-sleep.webp","images/shop/halonap-black-08-blanket.webp","images/shop/halonap-black-09-macro.webp"]};
 const cartVariants = {Grey:0,Pink:0,Black:0};
 const CART_STORAGE_KEY = 'halonap-cart-v1';
 let cartCloudUser=null,cartSyncTimer=null,cartLoading=false;function saveCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cartVariants))}catch(e){}if(cartCloudUser&&!cartLoading){clearTimeout(cartSyncTimer);cartSyncTimer=setTimeout(()=>window.halonapSaveCustomerCart?.({...cartVariants}),450)}}window.halonapSetCustomerCart=(userId,items)=>{clearTimeout(cartSyncTimer);cartLoading=true;cartCloudUser=userId;for(const colour of ['Black','Pink','Grey']){const value=items?.[colour];cartVariants[colour]=Number.isInteger(value)&&value>=0&&value<=99?value:0}cartQuantity=Object.values(cartVariants).reduce((a,b)=>a+b,0);if(cartQuantity>99){cartQuantity=0;for(const colour of ['Black','Pink','Grey'])cartVariants[colour]=0}cartLoading=false;saveCart();if(typeof renderCart==='function')renderCart()};window.halonapDetachCustomerCart=()=>{clearTimeout(cartSyncTimer);cartCloudUser=null;for(const colour of ['Black','Pink','Grey'])cartVariants[colour]=0;cartQuantity=0;saveCart();if(typeof renderCart==='function')renderCart()};window.halonapReadLocalCart=()=>({...cartVariants});
@@ -69,6 +69,7 @@ function renderGallery(){
   main.src=nextSrc;
  }
  main.alt=label;
+ showGalleryFilm(main,nextSrc);
  // The dot observer is triggered by the source change; sync the current selection as well.
  document.querySelectorAll('.gallery-dot').forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===galleryIndex)));
  if(changed && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
@@ -77,6 +78,40 @@ function renderGallery(){
   if(main.complete)requestAnimationFrame(settle);
   else {main.addEventListener('load',settle,{once:true});main.addEventListener('error',settle,{once:true})}
  }
+}
+// The "-film" slide is a short silent animation laid over its still picture, so swiping, the dots and
+// the ribbon keep working on the picture itself. It only loads when that slide is opened.
+let galleryFilm=null,galleryFilmButton=null;
+function showGalleryFilm(main,src){
+ const isFilm=/-film\.webp$/.test(src);
+ if(!isFilm){if(galleryFilm){galleryFilm.pause();galleryFilm.hidden=true;galleryFilmButton.hidden=true}return}
+ if(!galleryFilm){
+  const box=main.parentElement;
+  if(getComputedStyle(box).position==='static')box.style.position='relative';
+  galleryFilm=document.createElement('video');
+  Object.assign(galleryFilm,{muted:true,loop:true,playsInline:true,preload:'none',className:'gallery-film'});
+  galleryFilm.setAttribute('muted','');galleryFilm.setAttribute('playsinline','');galleryFilm.setAttribute('aria-hidden','true');galleryFilm.tabIndex=-1;
+  galleryFilmButton=document.createElement('button');
+  galleryFilmButton.type='button';galleryFilmButton.className='gallery-film-toggle';
+  const film=galleryFilm,button=galleryFilmButton;
+  const label=()=>{button.setAttribute('aria-label',film.paused?'Play animation':'Pause animation');button.classList.toggle('is-paused',film.paused)};
+  film.addEventListener('play',label);film.addEventListener('pause',label);
+  film.addEventListener('playing',()=>film.classList.add('is-ready'));
+  button.addEventListener('click',()=>{if(film.paused)film.play().catch(()=>{});else film.pause()});
+  box.append(film,button);label();
+  const place=()=>{const r=main.getBoundingClientRect(),b=box.getBoundingClientRect(),c=getComputedStyle(main);if(!r.width)return;
+   Object.assign(film.style,{left:r.left-b.left+'px',top:r.top-b.top+'px',width:r.width+'px',height:r.height+'px',objectFit:c.objectFit,objectPosition:c.objectPosition,borderRadius:c.borderRadius});
+   button.style.left=r.right-b.left-56+'px';button.style.top=r.bottom-b.top-56+'px'};
+  film.place=place;new ResizeObserver(place).observe(main);window.addEventListener('resize',place);
+  // Rest while the gallery is off screen or the shop is closed, and carry on when it is back.
+  let resting=false;
+  new IntersectionObserver(([e])=>{if(!e.isIntersecting){if(!film.paused){resting=true;film.pause()}}else if(resting){resting=false;if(!film.hidden)film.play().catch(()=>{})}}).observe(main);
+ }
+ const file=src.replace(/\.webp$/,'.mp4');
+ if(galleryFilm.getAttribute('src')!==file){galleryFilm.classList.remove('is-ready');galleryFilm.src=file}
+ galleryFilm.hidden=false;galleryFilmButton.hidden=false;galleryFilm.place();
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ galleryFilm.currentTime=0;galleryFilm.play().catch(()=>{});
 }
 function moveGallery(delta){galleryIndex+=delta;renderGallery()}
 document.getElementById("galleryPrev")?.addEventListener("click",()=>moveGallery(-1));

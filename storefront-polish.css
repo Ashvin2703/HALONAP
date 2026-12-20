@@ -3,11 +3,11 @@
 html{scroll-padding-top:76px}
 body{overflow-x:clip}
 img,video{max-width:100%}
-.editorial-store{--blue:#102b55;--paper:#f7f6f2;--ink:#222629}
+.editorial-store{--blue:#1b274a;--paper:#fbf4e8;--ink:#1b274a}
 .editorial-store .header{align-items:center}
 .editorial-store .header .logo{min-width:0}
-.editorial-store .header #accountOpen{background:#102b55!important;color:#fff!important;border:1px solid #6e91c3!important;min-height:42px!important;padding:10px 16px!important;opacity:1!important;flex-shrink:0}
-.editorial-store .header #accountOpen:focus-visible,.editorial-store a:focus-visible,.editorial-store button:focus-visible{outline:3px solid #f4c776;outline-offset:3px}
+.editorial-store .header #accountOpen{background:#1b274a!important;color:#fff!important;border:1px solid #4c5470!important;min-height:42px!important;padding:10px 16px!important;opacity:1!important;flex-shrink:0}
+.editorial-store .header #accountOpen:focus-visible,.editorial-store a:focus-visible,.editorial-store button:focus-visible{outline:3px solid #e7d7ba;outline-offset:3px}
 .editorial-store .hero-shop,.editorial-store .mini-shop{transition:background .2s ease,transform .2s ease}
 .editorial-store .hero-shop:hover{background:#fff;transform:translateX(-50%) translateY(-2px)}
 .editorial-store .rest-hero-copy{text-wrap:balance}
@@ -15,8 +15,8 @@ img,video{max-width:100%}
 .editorial-store .design-facts p,.editorial-store .spec-grid p{font-size:clamp(12px,1.2vw,14px);line-height:1.6}
 .editorial-store .benefit-track article,.editorial-store .finish-track a{scroll-snap-stop:always}
 .editorial-store .halonap-video-feature{padding-block:clamp(35px,5vw,65px)}
-.editorial-store .halonap-video-feature video{background:#ddd7d3}
-.editorial-store #shopOverlayClose{color:#102b55}
+.editorial-store .halonap-video-feature video{background:#e7d7ba}
+.editorial-store #shopOverlayClose{color:#1b274a}
 @media(max-width:750px){
 .editorial-store .header{padding-inline:12px!important;gap:7px!important;min-width:0}
 .editorial-store .header .logo-word{font-size:clamp(20px,5vw,29px)!important;letter-spacing:-1px}
