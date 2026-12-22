@@ -57,11 +57,11 @@
   contact:{chip:'Contact details',words:{'email':3,'phone number':5,'whatsapp':5,'contact':4,'number':2,'address':2,'your number':6,'phone':3,'call you':5,'reach you':5,'get in touch':6}}
  };
 
- function ctx(s){s=s||{};const price=Number.isInteger(s.price_pence)?s.price_pence:999;return {price,
+ function ctx(s){s=s||{};const price=Number.isInteger(s.price_pence)?s.price_pence:1299;return {price,
   was:Number.isInteger(s.price_compare_at_pence)&&s.price_compare_at_pence>price?s.price_compare_at_pence:null,
   std:Number.isInteger(s.standard_delivery_pence)?s.standard_delivery_pence:299,
   exp:Number.isInteger(s.express_delivery_pence)?s.express_delivery_pence:399,
-  free:Number.isInteger(s.free_delivery_threshold_pence)?s.free_delivery_threshold_pence:price*2}}
+  free:Number.isInteger(s.free_delivery_threshold_pence)?s.free_delivery_threshold_pence:0}}
 
  const ANSWERS={
   greet:()=>'Hello! How can I help today? Ask me about delivery, returns, your order or the mask, or tap a topic below.',
@@ -73,11 +73,11 @@
   returns:()=>'You can return an unused mask in its original packaging within 30 days of delivery for a refund. For hygiene reasons we can’t take back masks that have been opened or worn unless they’re faulty. Email hello@halonap.com with your order number to start. We refund within 14 days of receiving it. Full details: halonap.com/returns.html',
   faulty:()=>'Sorry about that! If your mask is faulty, damaged or the wrong item, we’ll put it right and pay the return postage, even if it’s been opened. Email hello@halonap.com with your order number and a photo, or type “talk to a person”.',
   change:()=>'To change or cancel an order, please type “talk to a person” with your order number as soon as possible. We can usually help if it hasn’t been dispatched yet. You also have a 14-day right to cancel after delivery.',
-  price:c=>'The HALONAP 3D Contoured Sleep Mask is '+money(c.price)+' per mask'+(c.was?', down from '+money(c.was):'')+', in Black, Pink or Grey. Delivery is free on orders of '+money(c.free)+' or more.',
+  price:c=>'The HALONAP 3D Contoured Sleep Mask is '+money(c.price)+' per mask'+(c.was?', down from '+money(c.was):'')+', in Black, Pink or Grey. '+(c.free<=0||c.std<=0?'UK Standard delivery is free on every order.':'Delivery is free on orders of '+money(c.free)+' or more.'),
   code:()=>'If you have a discount code, you can enter it on the secure payment page at checkout (look for “Add promotion code”). The discount shows before you pay.',
   payment:()=>'You pay securely at checkout through Stripe using a debit or credit card. Depending on your device and browser, Apple Pay or Google Pay may also be offered there. We never see your full card details.',
   product:()=>'It’s a 3D contoured sleep mask: the shaped eye cups sit away from your eyes so there’s room to blink and for lashes, the adjustable strap fits most heads, and the design blocks light for sleep at home, naps or travel.',
-  material:()=>'Good question. For exact fabric and filling details (for example if you have sensitive skin or allergies), type “talk to a person” and we’ll confirm for you.',
+  material:()=>'The outer fabric is 95% nylon and 5% spandex, with polyurethane sponge layers and a memory foam filling inside. If you have sensitive skin or allergies, type “talk to a person” and we’ll confirm anything you need.',
   cleaning:()=>'Hand wash gently in cold water (up to 30°C), then air dry flat. Please don’t iron it.',
   colours:c=>'You can choose Black, Pink or Grey, all '+money(c.price)+'.',
   account:()=>'Use “Sign In” at the top of the page to log in or create an account. If you’ve forgotten your password, choose “Forgot password” there and we’ll email you a reset link.',
@@ -86,8 +86,8 @@
   gift:c=>'It makes a lovely gift for anyone who travels, naps or works shifts, at '+money(c.price)+' in Black, Pink or Grey, with '+(c.free<=0||c.std<=0?'free UK delivery on every order':'free delivery on orders of '+money(c.free)+' or more')+'. For gift wrapping or a gift message, please ask the team (type “talk to a person” or email hello@halonap.com) as I can’t confirm that here.',
   stock:()=>'If you can add a colour to your bag on the product page, it’s in stock and ready to ship. For restock dates of a sold-out colour, type “talk to a person” or email hello@halonap.com.',
   about:()=>'HALONAP is a UK sleep brand, “Made for switching off”. It’s run by Ashvin Vattaparamban as a sole trader based at 81 Henry Street, Liverpool, L1 5BU. We sell one thing and focus on doing it well: the HALONAP 3D Contoured Sleep Mask. Questions any time at hello@halonap.com.',
-  inbox:()=>'In the box you get one HALONAP 3D sleep eye mask in the colour you chose. Nothing else is listed as included, so if you’re after earplugs or a pouch, I can’t promise those.',
-  specs:()=>'The mask has sculpted 3D eye pockets, an adjustable strap, a soft-feel finish and a design that reduces unwanted light. Exact measurements, weight, fabric and where it’s made aren’t listed on our website yet. Type “talk to a person” or email hello@halonap.com and the team will confirm.',
+  inbox:()=>'You get one HALONAP 3D sleep eye mask in the colour you chose, with a zip pouch for travel. Earplugs aren’t included.',
+  specs:()=>'The mask has sculpted 3D eye pockets, an adjustable strap, a memory foam filling and a 100% blackout design. The outer fabric is 95% nylon and 5% spandex. Exact measurements, weight and where it’s made aren’t listed on our website yet. Type “talk to a person” or email hello@halonap.com and the team will confirm.',
   compare:()=>'Compared with basic flat masks, HALONAP has 3D contoured eye pockets that give your eyes and lashes room instead of pressing on them, plus an adjustable strap, a soft-feel finish and a travel-friendly design. (General comparison only: other masks vary.)',
   reviews:()=>'Customers rate it highly. Reviewers mention it feels soft and comfortable, the adjustable strap makes it easy to wear and it blocks out light well. You can read every review, or write your own, in the Reviews section of our homepage.',
   vat:()=>'HALONAP isn’t registered for VAT, so there’s no VAT on our prices. Your order confirmation email shows what you paid. If you need a receipt, email hello@halonap.com with your order number.',

@@ -7,10 +7,10 @@
  const KEY='halonap-live-chat';
  const money=p=>'£'+(p/100).toFixed(2);
  const S=()=>window.halonapSettings||{};
- const price=()=>Number.isInteger(S().price_pence)?S().price_pence:999;
+ const price=()=>Number.isInteger(S().price_pence)?S().price_pence:1299;
  const std=()=>Number.isInteger(S().standard_delivery_pence)?S().standard_delivery_pence:299;
  const exp=()=>Number.isInteger(S().express_delivery_pence)?S().express_delivery_pence:399;
- const free=()=>Number.isInteger(S().free_delivery_threshold_pence)?S().free_delivery_threshold_pence:price()*2;
+ const free=()=>Number.isInteger(S().free_delivery_threshold_pence)?S().free_delivery_threshold_pence:0;
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 
  // ---------- quick answers ----------
